@@ -18,7 +18,7 @@
 	import ErrorCard from '$lib/components/ErrorCard.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import Select from '$lib/components/Select.svelte';
-	import { typeLabel } from '$lib/utils/packageType.js';
+	import { typeLabel, typeIconSvg } from '$lib/utils/packageType.js';
 	import { nsDotClass, nsDotStyle, tagChipClass, tagChipStyle } from '$lib/utils/nsColor.js';
 
 	let packages = $state([]);
@@ -56,6 +56,66 @@
 	// default to most recently updated first, the most useful view for managing.
 	let sortKey = $state('updated_at');
 	let sortDir = $state('desc');
+
+	// grid shows cards with preview images, list shows the table. the choice is kept
+	// per viewer in local storage; storage can be blocked, so every access is guarded.
+	const VIEW_KEY = 'bb.packages.view';
+	let view = $state('grid');
+	function readView() {
+		try {
+			const v = localStorage.getItem(VIEW_KEY);
+			if (v === 'grid' || v === 'list') view = v;
+		} catch (_) {
+			/* storage blocked, keep the default */
+		}
+	}
+	function setView(v) {
+		view = v;
+		try {
+			localStorage.setItem(VIEW_KEY, v);
+		} catch (_) {
+			/* storage blocked, the choice lasts for this visit only */
+		}
+	}
+
+	// the grid has no column headers, so it sorts from a select. each option is one of
+	// the server allowlisted columns plus a direction. a sort picked from the table
+	// that is not in the list is shown as an extra option so the select never reads blank.
+	const SORT_LABELS = {
+		'updated_at:desc': 'Recently updated',
+		'updated_at:asc': 'Least recently updated',
+		'name:asc': 'Name A to Z',
+		'name:desc': 'Name Z to A',
+		'download_count:desc': 'Most downloaded',
+		'download_count:asc': 'Least downloaded',
+		'type:asc': 'Type A to Z',
+		'type:desc': 'Type Z to A'
+	};
+	const GRID_SORTS = ['updated_at:desc', 'name:asc', 'download_count:desc', 'type:asc'];
+	const sortValue = $derived(`${sortKey}:${sortDir}`);
+	const sortOptions = $derived(
+		(GRID_SORTS.includes(sortValue) ? GRID_SORTS : [...GRID_SORTS, sortValue])
+			.filter((v) => SORT_LABELS[v])
+			.map((v) => ({ value: v, label: SORT_LABELS[v] }))
+	);
+	function onGridSort(v) {
+		if (!SORT_LABELS[v]) return;
+		const [k, d] = v.split(':');
+		sortKey = k;
+		sortDir = d;
+		pageNum = 1;
+		load();
+	}
+
+	// tag name to color, so card tag chips use the same colors as the browse chips.
+	const tagColorByName = $derived(Object.fromEntries(tags.map((t) => [t.name, t.color])));
+
+	// preview urls that failed to load; the card then shows its type icon instead.
+	let brokenPreviews = $state({});
+	function thumbOf(p) {
+		const u = p.previewImages?.[0];
+		return u && !brokenPreviews[u] ? u : '';
+	}
 
 	// a failed load must not look like an empty registry, or an operator whose session
 	// dropped would think their packages vanished. track the error and offer a retry.
@@ -232,6 +292,7 @@
 		typeFilter = sp.get('type') || '';
 		nsFilter = sp.get('namespace') || '';
 		tagFilter = sp.get('tag') || '';
+		readView();
 		const pg = parseInt(sp.get('page') || '1', 10);
 		if (pg > 1) pageNum = pg;
 		loadFilterSources();
@@ -292,7 +353,22 @@
 
 <Card padding="none" class="mt-6 overflow-hidden">
 	{#if !loaded}
-		<Skeleton rows={4} />
+		{#if view === 'grid'}
+			<div class="grid grid-cols-1 gap-5 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+				{#each Array(4) as _, i (i)}
+					<div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
+						<div class="h-36 animate-pulse bg-gray-100 dark:bg-gray-900"></div>
+						<div class="space-y-2 p-4">
+							<div class="h-4 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+							<div class="h-3 w-full animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+							<div class="h-3 w-1/2 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+						</div>
+					</div>
+				{/each}
+			</div>
+		{:else}
+			<Skeleton rows={4} />
+		{/if}
 	{:else if loadError}
 		<ErrorCard bare message={loadError} onretry={load} />
 	{:else if total === 0 && !query.trim() && !hasActiveFilters}
@@ -323,6 +399,36 @@
 				{#if hasActiveFilters || query.trim()}
 					<Button variant="neutral" onclick={clearFilters}>Clear all</Button>
 				{/if}
+				<div class="ml-auto flex items-end gap-3">
+					{#if view === 'grid'}
+						<div class="w-48">
+							<span class="pc-label">Sort</span>
+							<Select value={sortValue} onchange={onGridSort} options={sortOptions} ariaLabel="Sort packages" class="mt-1" />
+						</div>
+					{/if}
+					<div class="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-700" role="group" aria-label="Package view">
+						<button
+							type="button"
+							aria-pressed={view === 'grid'}
+							aria-label="Grid view"
+							title="Grid view"
+							onclick={() => setView('grid')}
+							class="p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-highlight-blue {view === 'grid' ? 'bg-cta-blue text-white' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-900'}"
+						>
+							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" /></svg>
+						</button>
+						<button
+							type="button"
+							aria-pressed={view === 'list'}
+							aria-label="List view"
+							title="List view"
+							onclick={() => setView('list')}
+							class="border-l border-gray-300 p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-highlight-blue dark:border-gray-700 {view === 'list' ? 'bg-cta-blue text-white' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-900'}"
+						>
+							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+						</button>
+					</div>
+				</div>
 			</div>
 			{#if tags.length}
 				<div class="flex flex-wrap items-center gap-1.5">
@@ -348,6 +454,80 @@
 			<EmptyState message={query.trim() ? `No packages match "${query.trim()}"${hasActiveFilters ? ' with these filters' : ''}.` : 'No packages match these filters.'}>
 				<Button variant="neutral" size="xs" onclick={clearFilters}>Clear all</Button>
 			</EmptyState>
+		{:else if view === 'grid'}
+			<div class="grid grid-cols-1 gap-5 p-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 {refreshing ? 'opacity-50' : ''}">
+				{#each packages as p (p.namespace + '/' + p.name)}
+					{@const thumb = thumbOf(p)}
+					<!-- the title link stretches over the whole card, so the card opens the
+					     package and the link stays the single tab stop -->
+					<div
+						class="group relative flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-200 hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-cta-blue dark:border-gray-800 dark:bg-gray-950 dark:hover:border-gray-700 dark:has-[a:focus-visible]:ring-highlight-blue"
+					>
+						<div
+							aria-hidden="true"
+							class="relative h-36 border-b border-gray-100 dark:border-gray-800 {thumb ? 'bg-gray-50 dark:bg-gray-900' : 'flex items-center justify-center bg-grayblue-light/50 dark:bg-gray-900'}"
+						>
+							{#if thumb}
+								<!-- contain keeps logos and screenshots whole inside the same box -->
+								<img
+									src={thumb}
+									alt=""
+									loading="lazy"
+									class="h-full w-full object-contain px-3 pb-2 pt-8 transition-transform duration-200 group-hover:scale-[1.03]"
+									onerror={() => (brokenPreviews[thumb] = true)}
+								/>
+							{:else}
+								<span class="flex h-12 w-12 items-center justify-center rounded-md bg-white text-cta-blue shadow-sm dark:bg-gray-800 dark:text-highlight-blue [&_svg]:h-7 [&_svg]:w-7"
+									>{@html typeIconSvg(p.type)}</span
+								>
+							{/if}
+							<span class="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700 shadow-sm dark:bg-gray-800/90 dark:text-gray-200">{typeLabel(p.type)}</span>
+							{#if thumb && p.previewImages.length > 1}
+								<span class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
+									<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="12" height="11" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /></svg>
+									{p.previewImages.length}
+								</span>
+							{/if}
+						</div>
+						<div class="flex flex-1 flex-col p-4">
+							<a
+								href="/packages/{p.namespace}/{p.name}"
+								title={p.title ? `${p.title} (${p.name})` : p.name}
+								class="truncate text-base font-semibold text-gray-800 transition-colors duration-200 before:absolute before:inset-0 before:content-[''] focus:outline-none group-hover:text-cta-blue dark:text-gray-100 dark:group-hover:text-highlight-blue">{p.title || p.name}</a
+							>
+							{#if p.description}
+								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-600 dark:text-gray-300">{p.description}</p>
+							{/if}
+							{#if p.tags?.length}
+								<div class="mt-3 flex flex-wrap gap-1">
+									{#each p.tags.slice(0, 4) as t (t)}
+										<span class="rounded px-1.5 py-0.5 text-[10px] {tagChipClass(tagColorByName[t])}" style={tagChipStyle(tagColorByName[t])}>{t}</span>
+									{/each}
+									{#if p.tags.length > 4}
+										<span class="px-1 py-0.5 text-[10px] pc-muted">+{p.tags.length - 4}</span>
+									{/if}
+								</div>
+							{/if}
+							<!-- the spacer pushes the footer down so footers line up across a row -->
+							<div class="min-h-4 flex-1" aria-hidden="true"></div>
+							<div class="space-y-1.5 border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
+								<div class="flex items-center justify-between gap-2">
+									<span class="inline-flex min-w-0 items-center gap-1.5 text-gray-800 dark:text-gray-100">
+										<span class="h-2 w-2 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
+										<span class="truncate">{p.namespace}</span>
+									</span>
+									<StatusPill tone={p.visibility === 'public' ? 'public' : 'private'}>{p.visibility}</StatusPill>
+								</div>
+								<div class="flex items-center justify-between gap-2 text-gray-600 dark:text-gray-300">
+									<span class="tabular-nums">{(p.downloadCount ?? 0).toLocaleString()} {p.downloadCount === 1 ? 'download' : 'downloads'}</span>
+									<span class="whitespace-nowrap">{fmtDate(p.updatedAt)}</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				{/each}
+			</div>
+			<Pagination {pageNum} pageSize={perPage} {total} onchange={gotoPage} />
 		{:else}
 			<div class="overflow-x-auto transition-opacity {refreshing ? 'opacity-50' : ''}">
 				<table class="w-full text-sm">

@@ -454,6 +454,25 @@ func (r *Registry) ListPackagePreviews(packageID string) ([]database.PackagePrev
 	return out, r.db.Where("package_id = ?", packageID).Order("position ASC, created_at ASC").Find(&out).Error
 }
 
+// ListPreviewsForPackages returns the preview images of several packages in
+// one query, grouped by package id and each in gallery order.
+func (r *Registry) ListPreviewsForPackages(packageIDs []string) (map[string][]database.PackagePreview, error) {
+	out := map[string][]database.PackagePreview{}
+	if len(packageIDs) == 0 {
+		return out, nil
+	}
+	var rows []database.PackagePreview
+	err := r.db.Where("package_id IN ?", packageIDs).
+		Order("package_id ASC, position ASC, created_at ASC").Find(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	for i := range rows {
+		out[rows[i].PackageID] = append(out[rows[i].PackageID], rows[i])
+	}
+	return out, nil
+}
+
 // SetPackagePreviewOrder applies a new gallery order. shas lists the package's
 // previews in the wanted order; each row is given its index as Position. Only
 // rows for this package are touched, so a sha from another package is ignored.

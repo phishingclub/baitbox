@@ -103,3 +103,37 @@ func TestAddPreviewImageUsesDetectedType(t *testing.T) {
 		t.Fatal("oversized preview accepted")
 	}
 }
+
+// The listing fetches previews for a page of packages in one query; each
+// package gets only its own previews, in gallery order.
+func TestPreviewsForPackagesGroupsInOrder(t *testing.T) {
+	svc := newTestRegistry(t)
+	publishPage(t, svc, "acme", "one", "1.0.0")
+	publishPage(t, svc, "acme", "two", "1.0.0")
+	publishPage(t, svc, "acme", "bare", "1.0.0")
+	a, _ := svc.AddPreviewImage("acme", "one", encode(t, "png", 10, 10))
+	b, _ := svc.AddPreviewImage("acme", "one", encode(t, "png", 20, 20))
+	c, _ := svc.AddPreviewImage("acme", "two", encode(t, "png", 30, 30))
+	if err := svc.ReorderPreviews("acme", "one", []string{b, a}); err != nil {
+		t.Fatalf("reorder: %v", err)
+	}
+	one := mustPackageID(t, svc, "acme", "one")
+	two := mustPackageID(t, svc, "acme", "two")
+	bare := mustPackageID(t, svc, "acme", "bare")
+	got, err := svc.PreviewsForPackages([]string{one, two, bare})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(got[one]) != 2 || got[one][0].BlobSHA256 != b || got[one][1].BlobSHA256 != a {
+		t.Fatalf("one: %+v", got[one])
+	}
+	if len(got[two]) != 1 || got[two][0].BlobSHA256 != c {
+		t.Fatalf("two: %+v", got[two])
+	}
+	if len(got[bare]) != 0 {
+		t.Fatalf("bare: %+v", got[bare])
+	}
+	if empty, err := svc.PreviewsForPackages(nil); err != nil || len(empty) != 0 {
+		t.Fatalf("empty: %v %v", empty, err)
+	}
+}

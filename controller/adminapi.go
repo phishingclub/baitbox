@@ -578,9 +578,14 @@ func (a *AdminAPI) previewURLs(nsName, name, pkgID string) []string {
 	}
 	urls := make([]string, 0, len(ps))
 	for i := range ps {
-		urls = append(urls, "/api/v1/admin/packages/"+nsName+"/"+name+"/previews/"+ps[i].BlobSHA256)
+		urls = append(urls, adminPreviewURL(nsName, name, ps[i].BlobSHA256))
 	}
 	return urls
+}
+
+// adminPreviewURL is the admin serve URL of one package preview image.
+func adminPreviewURL(nsName, name, sha string) string {
+	return "/api/v1/admin/packages/" + nsName + "/" + name + "/previews/" + sha
 }
 
 // PreviewsList returns a package's preview image URLs.
@@ -909,10 +914,26 @@ func (a *AdminAPI) PackagesList(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "list"})
 		return
 	}
+	ids := make([]string, 0, len(packages))
+	for i := range packages {
+		ids = append(ids, packages[i].ID)
+	}
+	// a failed preview lookup only costs the thumbnails, not the list.
+	previews, err := a.reg.PreviewsForPackages(ids)
+	if err != nil {
+		log.Printf("Package.List previews: %v", err)
+		previews = nil
+	}
 	out := make([]gin.H, 0, len(packages))
 	for i := range packages {
 		p := &packages[i]
+		nsn := nsName[p.NamespaceID]
+		urls := make([]string, 0, len(previews[p.ID]))
+		for _, pv := range previews[p.ID] {
+			urls = append(urls, adminPreviewURL(nsn, p.Name, pv.BlobSHA256))
+		}
 		out = append(out, gin.H{
+			"previewImages": urls,
 			"namespace": nsName[p.NamespaceID], "namespaceColor": nsColor[p.NamespaceID],
 			"name": p.Name, "title": p.Title, "type": p.Type,
 			"visibility": nsVis[p.NamespaceID], "downloadCount": p.DownloadCount,

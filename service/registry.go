@@ -985,6 +985,12 @@ func (s *RegistryService) PreviewsByPackageID(pkgID string) ([]database.PackageP
 	return s.repo.ListPackagePreviews(pkgID)
 }
 
+// PreviewsForPackages lists the previews of a page of packages at once, keyed
+// by package id (listings).
+func (s *RegistryService) PreviewsForPackages(pkgIDs []string) (map[string][]database.PackagePreview, error) {
+	return s.repo.ListPreviewsForPackages(pkgIDs)
+}
+
 // ReorderPreviews sets the gallery order of a package's preview images to the
 // given sequence of blob shas. Shas not belonging to the package are ignored.
 func (s *RegistryService) ReorderPreviews(nsName, name string, shas []string) error {

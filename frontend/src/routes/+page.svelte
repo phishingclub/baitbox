@@ -201,7 +201,7 @@
 					>
 						<span class="flex min-w-0 flex-1 items-center gap-2 truncate">
 							<span class="h-2 w-2 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
-							<span class="truncate"><span class="text-gray-700 dark:text-gray-200">{p.namespace}/</span><span class="font-medium">{p.name}</span></span>
+							<span class="truncate" title="{p.namespace}/{p.name}"><span class="font-medium">{p.title || p.name}</span><span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{p.namespace}</span></span>
 						</span>
 						<span class="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(p.type)}</span>
 						<span class="shrink-0 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">{fmtDate(p.updatedAt)}</span>
@@ -227,7 +227,7 @@
 					>
 						<span class="flex min-w-0 flex-1 items-center gap-2 truncate">
 							<span class="h-2 w-2 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
-							<span class="truncate"><span class="text-gray-700 dark:text-gray-200">{p.namespace}/</span><span class="font-medium">{p.name}</span></span>
+							<span class="truncate" title="{p.namespace}/{p.name}"><span class="font-medium">{p.title || p.name}</span><span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{p.namespace}</span></span>
 						</span>
 						<span class="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(p.type)}</span>
 						<span class="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-500 dark:text-gray-400">{(p.downloadCount ?? 0).toLocaleString()} {p.downloadCount === 1 ? 'install' : 'installs'}</span>
