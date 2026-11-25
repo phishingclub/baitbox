@@ -2,6 +2,8 @@
 // per recipient when a campaign sends; here they power the editor Insert menu and the
 // live preview. Preview values are samples only, so authors see realistic output.
 
+import { replaceHostUpper } from './hostUpper.js';
+
 const RECIPIENT = [
 	{ label: 'First name', text: '{{.FirstName}}' },
 	{ label: 'Last name', text: '{{.LastName}}' },
@@ -39,7 +41,8 @@ const FUNCTIONS = [
 	{ label: 'Random number', text: '{{randInt 1 4}}' },
 	{ label: 'Date', text: '{{date "Y-m-d H:i:s" 0}}' },
 	{ label: 'Base64', text: '{{base64 "text"}}' },
-	{ label: 'Multiply', text: '{{mul 1.0 1.0}}' }
+	{ label: 'Multiply', text: '{{mul 1.0 1.0}}' },
+	{ label: 'Uppercase host letters', text: '{{.URL | hostUpper "i" 1}}' }
 ];
 
 // Microsoft device code flow variables. In phishingclub these are red team
@@ -215,6 +218,7 @@ export function fillPreview(html) {
 	h = h.replace(/\{\{\s*MicrosoftDeviceCode\s*\}\}/g, 'ABCD-1234');
 	h = h.replace(/\{\{\s*DeviceCodeCaptured\s*\}\}/g, 'false');
 	h = h.replace(/\{\{\s*RemoteBrowserScript\s+"[^"]*"\s*\}\}/g, '');
+	h = replaceHostUpper(h, SAMPLES);
 	h = h.replace(/\{\{\s*\.(\w+)\s*\}\}/g, (m, n) => (n in SAMPLES ? SAMPLES[n] : m));
 	return h;
 }
