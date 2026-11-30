@@ -36,7 +36,8 @@
 				`Import "${file.name}" into this registry? Existing packages with the same name and ` +
 				'version are kept; new namespaces, packages and versions are added. Operators, ' +
 				'passkeys, read tokens and drafts are not part of an export and are left as they are.',
-			confirmLabel: 'Import'
+			confirmLabel: 'Import',
+			tone: 'affirmative'
 		});
 		if (!ok) {
 			fileInput.value = '';
@@ -78,7 +79,8 @@
 				'Download the registry content (every namespace, package, version and preview image) ' +
 				'as one file? It includes your private packages and their content, so store it ' +
 				'somewhere safe. Operators, passkeys, read tokens and drafts are not included.',
-			confirmLabel: 'Export'
+			confirmLabel: 'Export',
+			tone: 'affirmative'
 		});
 		if (!ok) return;
 		const a = document.createElement('a');
@@ -143,7 +145,7 @@
 <div class="grid items-start gap-6 lg:grid-cols-2">
 	<!-- Export and import -->
 	<Card padding="lg">
-		<h3 class="pc-card-title">Export and import</h3>
+		<h3 class="pc-card-title">Export and Import</h3>
 		<p class="mt-1 pc-desc">
 			Export the registry content as one file, or import a file exported from Bait Box. Use it to
 			move content to another registry or copy it between registries.
@@ -177,7 +179,7 @@
 	<!-- Connect to Phishing Club -->
 	<Card padding="lg">
 		<div class="flex items-center gap-2">
-			<h3 class="pc-card-title">Connect from Phishing Club</h3>
+			<h3 class="pc-card-title">Connect From Phishing Club</h3>
 			<Help title="Connect from Phishing Club">
 				<p>
 					1. In Phishing Club, open the <strong>Library</strong> page and choose
@@ -205,8 +207,8 @@
 			{:else if registryUrl}
 				<div class="mt-1 flex items-center gap-2">
 					<code
-						class="min-w-0 flex-1 break-all rounded border border-gray-200 bg-gray-50 px-3 py-2
-							text-sm dark:border-gray-800 dark:bg-gray-900">{registryUrl}</code
+						class="min-w-0 flex-1 break-all rounded-md bg-grayblue-light px-3 py-2
+							text-sm text-slate-800 dark:bg-gray-800 dark:text-gray-100">{registryUrl}</code
 					>
 					<Button variant="neutral" size="xs" onclick={copyUrl}>Copy</Button>
 				</div>
@@ -237,7 +239,7 @@
 
 	<!-- Admin access -->
 	<Card padding="lg">
-		<h3 class="pc-card-title">Admin access</h3>
+		<h3 class="pc-card-title">Admin Access</h3>
 		{#if adminOff}
 			<p class="mt-1 pc-desc">
 				Admin access is off. Run <code>baitbox -enable-admin</code> on the server to turn it back on.
@@ -264,7 +266,7 @@
 	{#snippet footer()}
 		<Button variant="secondary" onclick={closeDisable}>Cancel</Button>
 		<Button
-			variant="danger"
+			variant="danger-solid"
 			type="submit"
 			form="disable-admin-form"
 			disabled={!disablePassword || disabling}

@@ -32,7 +32,7 @@
 <div>
 	<div class="flex items-center justify-between">
 		<span class="flex items-center gap-2"><span class="pc-label">Header matches</span> <span class="pc-optional">optional</span></span>
-		<Button variant="blue" size="xs" onclick={() => (list.headerRules = [...list.headerRules, { keyRegex: '', valueRegex: '' }])}>+ Add header rule</Button>
+		<Button variant="neutral" size="xs" onclick={() => (list.headerRules = [...list.headerRules, { keyRegex: '', valueRegex: '' }])}>+ Add header rule</Button>
 	</div>
 	<p class="pc-hint">Each rule is a header name regex and a value regex (both matched against the request).</p>
 	{#each list.headerRules as rule, ri (ri)}

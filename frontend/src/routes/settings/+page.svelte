@@ -51,7 +51,7 @@
 	{/snippet}
 </PageHeader>
 
-<div class="mt-6 border-b border-gray-200 dark:border-gray-800">
+<div class="mt-6 border-b border-gray-200 dark:border-gray-700">
 	<nav bind:this={tabNav} class="-mb-px flex gap-1 overflow-x-auto" aria-label="Settings sections">
 		{#each tabs as tab}
 			<button

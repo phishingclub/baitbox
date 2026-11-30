@@ -84,22 +84,20 @@
 	}
 </script>
 
-<div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100">
-	<Card padding="xl" class="w-full max-w-sm shadow-sm">
+<div class="min-h-screen flex items-center justify-center bg-white px-4 dark:bg-gray-900 text-slate-800 dark:text-gray-100">
+	<Card padding="xl" class="w-full max-w-sm">
 		<form onsubmit={submit}>
-			<div class="mb-6 flex items-center gap-2.5">
-				<span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cta-blue text-white">
-					<BrandMark class="h-5 w-5" />
-				</span>
-				<h1 class="font-phudu text-xl font-bold tracking-tight">Bait Box</h1>
+			<div class="mb-6 flex items-center gap-2 text-pc-darkblue dark:text-white">
+				<BrandMark class="h-7 w-7 shrink-0 text-cta-blue dark:text-highlight-blue" />
+				<h1 class="font-phudu text-2xl font-bold">Bait Box</h1>
 			</div>
 			{#if !mfaStep}
 				<label class="block text-sm mb-3">
-					<span class="text-gray-800 dark:text-gray-100">Username</span>
+					<span class="pc-label">Username</span>
 					<input bind:value={username} autocomplete="username" class="pc-control mt-1" />
 				</label>
 				<label class="block text-sm mb-6">
-					<span class="text-gray-800 dark:text-gray-100">Password</span>
+					<span class="pc-label">Password</span>
 					<input bind:value={password} type="password" autocomplete="current-password" class="pc-control mt-1" />
 				</label>
 				<Button type="submit" variant="primary" disabled={busy} class="w-full">
@@ -107,21 +105,21 @@
 				</Button>
 			{:else}
 				{#if passkeyAvailable && totpAvailable}
-					<p class="mb-4 text-sm text-gray-700 dark:text-gray-200">Finish signing in with your passkey, or enter a code from your authenticator app. Either one works.</p>
+					<p class="mb-4 pc-desc">Finish signing in with your passkey, or enter a code from your authenticator app. Either one works.</p>
 				{/if}
 				{#if passkeyAvailable}
 					<Button variant="primary" onclick={usePasskey} disabled={busy} class="w-full">
 						{busy ? 'Waiting for passkey…' : 'Use a passkey'}
 					</Button>
 					{#if totpAvailable}
-						<div class="my-4 flex items-center gap-3 text-xs text-gray-700 dark:text-gray-200">
-							<span class="h-px flex-1 bg-gray-200 dark:bg-gray-800"></span>or<span class="h-px flex-1 bg-gray-200 dark:bg-gray-800"></span>
+						<div class="my-4 flex items-center gap-3 text-xs pc-muted">
+							<span class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></span>or<span class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></span>
 						</div>
 					{/if}
 				{/if}
 				{#if totpAvailable}
 					<label class="block text-sm mb-3">
-						<span class="text-gray-800 dark:text-gray-100">Authenticator code</span>
+						<span class="pc-label">Authenticator code</span>
 						<!-- svelte-ignore a11y_autofocus -->
 						<input bind:value={code} autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="123456" autofocus class="pc-control mt-1 text-center font-mono tracking-[0.3em]" />
 					</label>

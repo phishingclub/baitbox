@@ -1414,15 +1414,15 @@ if (username) {
 		The name differs from <code>{editingFrom}</code>, so this publishes a separate package seeded from it, not a new version.
 	</Alert>
 {:else if addsToExistingPackage}
-	<p class="mt-2 rounded-md bg-pc-lightblue/60 dark:bg-pc-darkblue/40 px-3 py-2 text-xs text-cta-blue dark:text-highlight-blue">
+	<Alert variant="info" class="mt-2">
 		<code>{form.namespace}/{form.name}</code> already exists, so publishing here adds a new version to it. Change the name to create a separate package.
-	</p>
+	</Alert>
 {/if}
 
 {#if nsLoaded && nsError}
 	<div class="mt-6 pc-card p-8 text-center">
 		<p class="text-sm text-red-600 dark:text-red-400">{nsError}</p>
-		<button onclick={loadNamespaces} class="mt-3 inline-block rounded-md border border-gray-300 dark:border-gray-700 px-4 py-2 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-gray-900">Retry</button>
+		<button onclick={loadNamespaces} class="pc-btn-secondary mt-3">Retry</button>
 	</div>
 {:else if nsLoaded && namespaces.length === 0}
 	<div class="mt-6 pc-card p-8 text-center">
@@ -1477,14 +1477,14 @@ if (username) {
 		{#if (form.name && !nameValid) || (form.version && !versionValid) || versionExists || versionNotHigher}
 			<div class="mt-2 space-y-1 text-xs">
 				{#if form.name && !nameValid}<p class="text-red-600 dark:text-red-400">Name must be lowercase letters, numbers and dashes.</p>{/if}
-				{#if form.version && !versionValid}<p class="text-red-600 dark:text-red-400">Version must be semver, like 1.0.0.</p>{:else if versionExists}<p class="text-red-600 dark:text-red-400">Version {form.version} already exists; bump it (latest is {highestExisting}).</p>{:else if versionNotHigher}<p class="text-amber-700 dark:text-amber-300">Version is lower than the current latest ({highestExisting}); it publishes but will not become the latest.</p>{/if}
+				{#if form.version && !versionValid}<p class="text-red-600 dark:text-red-400">Version must be semver, like 1.0.0.</p>{:else if versionExists}<p class="text-red-600 dark:text-red-400">Version {form.version} already exists; bump it (latest is {highestExisting}).</p>{:else if versionNotHigher}<p class="text-slate-700 dark:text-gray-200">Version is lower than the current latest ({highestExisting}); it publishes but will not become the latest.</p>{/if}
 			</div>
 		{/if}
 	</div>
 
 	<!-- tabs: the editor and preview get the whole viewport; Settings holds the content
 	     fields for types that have them; Details holds the registry listing metadata -->
-	<div class="mt-4 flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-gray-200 dark:border-gray-800">
+	<div class="mt-4 flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-gray-200 dark:border-gray-700">
 		{#each tabList as [key, lbl]}
 			<button type="button" onclick={() => (tab = key)} aria-current={tab === key ? 'page' : undefined} class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-semibold transition-colors {tab === key ? 'border-cta-blue text-cta-blue dark:border-highlight-blue dark:text-highlight-blue' : 'border-transparent text-gray-700 hover:text-gray-700 dark:text-gray-200 dark:hover:text-gray-200'}">{lbl}</button>
 		{/each}
@@ -1495,7 +1495,7 @@ if (username) {
 		{#if isDomain}
 			{#if form.domainType === 'proxy'}
 				<div class="pc-card p-5">
-					<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Proxy domain</h2>
+					<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Proxy Domain</h2>
 					<p class="mt-1 pc-desc">This domain routes to a proxy ({form.proxyTargetDomain || 'set the target under Settings'}) instead of serving its own content, so there is no landing page or 404 page to author.</p>
 				</div>
 			{:else if form.redirectURL.trim()}
@@ -1505,7 +1505,7 @@ if (username) {
 				</div>
 			{:else}
 				<div>
-					<h2 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">Landing page <span class="font-normal text-gray-700 dark:text-gray-200">(served at /)</span></h2>
+					<h2 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">Landing Page <span class="font-normal text-gray-700 dark:text-gray-200">(served at /)</span></h2>
 					<EditorWorkbench
 						bind:value={form.html}
 						lang="html"
@@ -1523,7 +1523,7 @@ if (username) {
 					</EditorWorkbench>
 				</div>
 				<div>
-					<h2 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">Not found page <span class="font-normal text-gray-700 dark:text-gray-200">(served with a 404 for any other path)</span></h2>
+					<h2 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">Not Found Page <span class="font-normal text-gray-700 dark:text-gray-200">(served with a 404 for any other path)</span></h2>
 					<EditorWorkbench
 						bind:value={form.notFound}
 						lang="html"
@@ -1549,7 +1549,7 @@ if (username) {
 						Sample values
 					</label>
 					{#if form.type === 'email'}
-						<div class="mb-2 rounded border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 px-3 py-2 text-xs">
+						<div class="mb-2 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-3 py-2 text-xs">
 							<div><span class="pc-label">Subject:</span> {fillString(form.subject) || '(none)'}</div>
 							<div><span class="pc-label">From:</span> {fillString(form.from) || '(none)'}</div>
 						</div>
@@ -1587,13 +1587,13 @@ if (username) {
 			</div>
 		{:else if isAllowDeny}
 			<div class="pc-card p-5 space-y-3">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">Allow / deny rules</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">Allow / Deny Rules</h2>
 				<AllowDenyRules bind:list={form} />
 				<p class="text-xs text-gray-700 dark:text-gray-200">Provide at least one rule set. Use <code>@@VARIABLES@@</code> for values the installer fills in.</p>
 			</div>
 		{:else if isAttachment}
 			<div class="pc-card p-5 space-y-3">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">Attachment settings</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">Attachment Settings</h2>
 				<label class="block text-sm">
 					<span class="pc-label">Description</span> <span class="pc-optional">optional</span>
 					<input bind:value={form.attDescription} class="mt-1 pc-control" />
@@ -1604,14 +1604,14 @@ if (username) {
 			</div>
 		{:else if isAsset}
 			<div class="pc-card p-5">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Asset bundle</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Asset Bundle</h2>
 				{#if assets.length}
 					<ul class="mt-1 space-y-1 text-sm">{#each assets as a (a.filename)}<li><code>{assetRef(a.filename)}</code></li>{/each}</ul>
 				{/if}
 			</div>
 		{:else if isSMTP}
 			<div class="pc-card p-5 space-y-3">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">SMTP configuration</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">SMTP Configuration</h2>
 				<div class="grid gap-3 sm:grid-cols-2">
 					<Field label="Host"><input bind:value={form.smtpHost} placeholder="smtp.@@MAIL_DOMAIN@@" class="pc-control" /></Field>
 					<Field label="Port"><input type="number" min="1" max="65535" bind:value={form.smtpPort} class="pc-control" /></Field>
@@ -1632,7 +1632,7 @@ if (username) {
 				<div>
 					<div class="flex items-center justify-between">
 						<span class="flex items-center gap-2"><span class="pc-label">Custom headers</span> <span class="pc-optional">optional</span></span>
-						<Button variant="blue" size="xs" onclick={() => (form.smtpHeaders = [...form.smtpHeaders, { key: '', value: '' }])}>+ Add header</Button>
+						<Button variant="neutral" size="xs" onclick={() => (form.smtpHeaders = [...form.smtpHeaders, { key: '', value: '' }])}>+ Add header</Button>
 					</div>
 					<p class="pc-hint">Added to every message. Values are Go template rendered per recipient.</p>
 					{#each form.smtpHeaders as h, hi (hi)}
@@ -1652,7 +1652,7 @@ if (username) {
 			</div>
 		{:else if isOauthProvider}
 			<div class="pc-card p-5 space-y-3">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">OAuth provider</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">OAuth Provider</h2>
 				<Alert variant="info">
 					The provider installs unauthorized. After install the operator completes the OAuth authorization in Phishing Club. Put the provider setup steps (create the OAuth app, set the redirect URI, copy the client ID and secret) in the package Description.
 				</Alert>
@@ -1675,7 +1675,7 @@ if (username) {
 			</div>
 		{:else if isApiSender}
 			<div class="pc-card p-5 space-y-3">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">API sender</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">API Sender</h2>
 				<div class="grid gap-3 sm:grid-cols-2">
 					<Field label="Request method">
 						<Select bind:value={form.apiRequestMethod} options={[{ value: 'GET', label: 'GET' }, { value: 'POST', label: 'POST' }, { value: 'PUT', label: 'PUT' }, { value: 'PATCH', label: 'PATCH' }, { value: 'DELETE', label: 'DELETE' }]} ariaLabel="Request method" />
@@ -1685,7 +1685,7 @@ if (username) {
 				<div>
 					<div class="flex items-center justify-between">
 						<span class="flex items-center gap-2"><span class="pc-label">Request headers</span> <span class="pc-optional">optional</span></span>
-						<Button variant="blue" size="xs" onclick={() => (form.apiRequestHeaders = [...form.apiRequestHeaders, { key: '', value: '' }])}>+ Add header</Button>
+						<Button variant="neutral" size="xs" onclick={() => (form.apiRequestHeaders = [...form.apiRequestHeaders, { key: '', value: '' }])}>+ Add header</Button>
 					</div>
 					<p class="pc-hint">For example <code>Authorization</code> with <code>Bearer {'{{.OAuthAccessToken}}'}</code>.</p>
 					{#each form.apiRequestHeaders as h, hi (hi)}
@@ -1706,7 +1706,7 @@ if (username) {
 				<div>
 					<div class="flex items-center justify-between">
 						<span class="flex items-center gap-2"><span class="pc-label">Expected response headers</span> <span class="pc-optional">optional</span></span>
-						<Button variant="blue" size="xs" onclick={() => (form.apiResponseHeaders = [...form.apiResponseHeaders, { key: '', value: '' }])}>+ Add header</Button>
+						<Button variant="neutral" size="xs" onclick={() => (form.apiResponseHeaders = [...form.apiResponseHeaders, { key: '', value: '' }])}>+ Add header</Button>
 					</div>
 					{#each form.apiResponseHeaders as h, hi (hi)}
 						<div class="mt-2 flex flex-wrap items-center gap-2">
@@ -1742,14 +1742,14 @@ if (username) {
 
 		{#if !isScript && !isAllowDeny && !isProxy && !isRemoteBrowser && !isConfigOnly}
 			<div
-				class="rounded-xl border bg-white dark:bg-gray-950 p-5 transition-colors {dragging ? 'border-pc-dusty-light-blue ring-2 ring-highlight-blue dark:border-cta-blue dark:ring-pc-darkblue' : 'border-gray-200 dark:border-gray-800'}"
+				class="rounded-md border bg-white dark:bg-gray-900 p-5 transition-colors {dragging ? 'border-pc-dusty-light-blue ring-2 ring-highlight-blue dark:border-cta-blue dark:ring-pc-darkblue' : 'border-gray-200 dark:border-gray-700'}"
 				role="group"
 				ondrop={onDrop}
 				ondragover={onDragOver}
 				ondragleave={onDragLeave}
 			>
 				<div class="flex items-center justify-between">
-					<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">{isAttachment ? 'Attachment file' : isAsset ? 'Files' : 'Images / assets'}</h2>
+					<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">{isAttachment ? 'Attachment File' : isAsset ? 'Files' : 'Images / Assets'}</h2>
 					{#if canAddAssets}
 						<label class="pc-btn-xs-blue cursor-pointer">
 							{isAttachment ? 'Choose file' : isAsset ? 'Add files' : 'Add images'}
@@ -1760,14 +1760,14 @@ if (username) {
 					{/if}
 				</div>
 				{#if !canAddAssets}
-					<p class="mt-2 text-xs text-amber-700 dark:text-amber-300">Set the namespace and name above first.</p>
+					<p class="mt-2 text-sm pc-muted">Set the namespace and name above first.</p>
 				{/if}
 				{#if assets.length === 0}
 					<p class="mt-2 text-xs text-gray-700 dark:text-gray-200">{#if isAttachment}Choose the file to attach to emails (a document, calendar invite, …).{:else if isAsset}Drag files here or use Add files. They install as shared assets in Phishing Club, available to every domain.{:else}Drag images here or use Add images. They install as shared assets; reference them in your HTML as <code>{'{{.BaseURL}}'}/&lt;file&gt;</code> so they resolve for the sending domain.{/if}</p>
 				{:else}
 					<ul class="mt-3 space-y-2">
 						{#each assets as a, i (i)}
-							<li class="flex flex-wrap items-center gap-3 rounded-md border border-gray-100 p-2 dark:border-gray-800">
+							<li class="flex flex-wrap items-center gap-3 rounded-md border border-gray-100 p-2 dark:border-gray-700">
 								{#if isAttachment}
 									<code class="min-w-0 flex-1 truncate text-sm">{a.filename}</code>
 								{:else}
@@ -1812,33 +1812,33 @@ if (username) {
 		{#if malformedVars.length}
 			<Alert variant="warning">
 				<p class="font-semibold text-gray-900 dark:text-white">These look like variables but will ship as literal text:</p>
-				<p class="mt-1.5 flex flex-wrap gap-1.5">{#each malformedVars as v}<code class="rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">@@{v}@@</code>{/each}</p>
+				<p class="mt-1.5 flex flex-wrap gap-1.5">{#each malformedVars as v}<code class="rounded bg-grayblue-light px-1.5 py-0.5 dark:bg-gray-800">@@{v}@@</code>{/each}</p>
 				<p class="mt-1.5 text-xs pc-muted">A variable name is UPPERCASE letters, digits and underscores, starting with a letter or underscore (for example <code>@@TARGET_DOMAIN@@</code>). Fix the spelling or they are not substituted on install.</p>
 			</Alert>
 		{/if}
 		{#if missingAssets.length}
 			<Alert variant="warning">
 				<p class="font-semibold text-gray-900 dark:text-white">Your content references assets that are not included:</p>
-				<p class="mt-1.5 flex flex-wrap gap-1.5">{#each missingAssets as a}<code class="rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">{assetRef(a)}</code>{/each}</p>
+				<p class="mt-1.5 flex flex-wrap gap-1.5">{#each missingAssets as a}<code class="rounded bg-grayblue-light px-1.5 py-0.5 dark:bg-gray-800">{assetRef(a)}</code>{/each}</p>
 				<p class="mt-1.5 text-xs pc-muted">Add the file under Images / assets, or reuse a package that provides it. Otherwise it is a broken reference once installed.</p>
 			</Alert>
 		{/if}
 		{#if proxyHostMismatch}
 			<Alert variant="warning">
 				<p class="font-semibold text-gray-900 dark:text-white">The start URL host is not a host key in the config:</p>
-				<p class="mt-1.5"><code class="rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">{proxyHostMismatch}</code></p>
+				<p class="mt-1.5"><code class="rounded bg-grayblue-light px-1.5 py-0.5 dark:bg-gray-800">{proxyHostMismatch}</code></p>
 				<p class="mt-1.5 text-xs pc-muted">The AiTM proxy routes a victim session by matching its host to a top level key in <code>proxy.yaml</code>. Add a <code>{proxyHostMismatch}:</code> block, or fix the start URL, or the session will not be proxied.</p>
 			</Alert>
 		{/if}
 
 		{#if detected.length}
 			<div class="pc-card p-5">
-				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">Variables (detected)</h2>
+				<h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">Variables (Detected)</h2>
 				<p class="mt-1 text-xs text-gray-700 dark:text-gray-200">Detected from your content. Choose a type; secrets are required and never ship.</p>
 				<div class="mt-3 space-y-2">
 					{#each detected as v (v)}
 						{#if varCfg[v]}
-							<div class="rounded-md border border-gray-100 dark:border-gray-800 p-2 space-y-2">
+							<div class="rounded-md border border-gray-200 dark:border-gray-700 p-2 space-y-2">
 								<div class="flex flex-wrap items-center gap-2 text-sm">
 									<code class="min-w-[10rem] shrink-0 whitespace-nowrap">@@{v}@@</code>
 									{#if allowDenyPicks.has(v) && isListPick(listPicks[v])}
@@ -1892,7 +1892,7 @@ if (username) {
 
 	<!-- DETAILS TAB: registry listing metadata -->
 	<div class="mt-4 pc-card p-5 space-y-3 {tab === 'details' ? '' : 'hidden'}">
-				<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Registry metadata</h2>
+				<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Registry Metadata</h2>
 				<p class="pc-hint">How this package is listed and installed. Not part of the package content.</p>
 				<p class="pc-hint">Visibility is set on the namespace and applies to every package in it.</p>
 				<Field label="Description" optional><textarea bind:value={form.description} rows="2" placeholder="What this package is, shown when browsing the Library in Phishing Club" class="pc-control"></textarea></Field>
@@ -2048,7 +2048,7 @@ if (username) {
 			{:else}
 				<ul class="space-y-2">
 					{#each emailAttachments as a (a.filename)}
-						<li class="rounded-lg border border-gray-200 dark:border-gray-800 p-3 space-y-2">
+						<li class="rounded-lg border border-gray-200 dark:border-gray-700 p-3 space-y-2">
 							<div class="flex items-center justify-between gap-2">
 								<span class="truncate font-mono text-xs text-gray-700 dark:text-gray-200">{a.filename}</span>
 								<Button variant="danger" size="xs" onclick={() => removeAttachment(a.filename)}>Remove</Button>
@@ -2078,7 +2078,7 @@ if (username) {
 		<div class="mt-4 pc-card p-5 {tab === 'details' ? '' : 'hidden'}">
 			<div class="flex items-center justify-between">
 				<div class="flex items-center gap-2">
-					<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Preview images</h2>
+					<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Preview Images</h2>
 					<Help title="Preview images">
 						<p>Images shown when browsing this package in the Library and on its page.</p>
 						<p>They are <strong>package metadata</strong>, not shipped inside the package and not referenceable from your content. Use them to show what the package looks like. You can add or remove them later on the package page.</p>
@@ -2093,9 +2093,9 @@ if (username) {
 			{#if previewMeta.length}
 				<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 					{#each previewMeta as p (p.filename)}
-						<div class="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
+						<div class="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
 							<img src={`data:${p.mediaType};base64,${p.base64}`} alt={p.filename} class="h-28 w-full object-cover" />
-							<Button variant="danger" size="xs" onclick={() => removePreviewMeta(p.filename)} class="absolute right-1 top-1 bg-white/90 dark:bg-gray-950/90">Remove</Button>
+							<Button variant="danger" size="xs" onclick={() => removePreviewMeta(p.filename)} class="absolute right-1 top-1 bg-white/90 dark:bg-gray-900/90">Remove</Button>
 							<div class="truncate px-2 py-1 text-xs text-gray-700 dark:text-gray-200" title={p.filename}>{p.filename}</div>
 						</div>
 					{/each}

@@ -151,7 +151,7 @@
 		<!-- catch an outside click so the popover closes and commits. -->
 		<button type="button" class="fixed inset-0 z-20 cursor-default" aria-label="Close color picker" onclick={close}></button>
 		<div
-			class="absolute top-full z-30 mt-1 w-48 rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-800 dark:bg-gray-950 {alignRight
+			class="absolute top-full z-30 mt-1 w-48 rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800 {alignRight
 				? 'right-0'
 				: 'left-0'}"
 		>

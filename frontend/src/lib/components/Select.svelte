@@ -114,7 +114,7 @@
 		aria-label={ariaLabel}
 		onclick={toggle}
 		onkeydown={onButtonKey}
-		class="flex w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-left text-sm text-gray-800 transition-colors duration-200 focus:border-cta-blue focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100 dark:focus:border-highlight-blue dark:focus:bg-gray-800/60"
+		class="flex w-full items-center justify-between gap-2 rounded-md border border-transparent bg-grayblue-light px-3 py-2 text-left text-sm text-slate-800 transition-colors duration-200 focus:border-cta-blue focus:outline-none focus:ring-2 focus:ring-cta-blue/30 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-200 dark:focus:border-highlight-blue dark:focus:ring-highlight-blue/30"
 	>
 		<span class="truncate">{label}</span>
 		<svg class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400 transition-transform {open ? 'rotate-180' : ''}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -126,11 +126,11 @@
 			bind:this={menuEl}
 			role="listbox"
 			aria-label={ariaLabel}
-			class="absolute left-0 z-30 max-h-72 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-950 {openUp ? 'bottom-full mb-1' : 'top-full mt-1'}"
+			class="absolute left-0 z-30 max-h-72 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800 {openUp ? 'bottom-full mb-1' : 'top-full mt-1'}"
 		>
 			{#each options as o, i (o.value)}
 				{#if headerFor(i)}
-					<li class="px-2.5 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{headerFor(i)}</li>
+					<li class="px-2.5 pb-0.5 pt-1.5 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">{headerFor(i)}</li>
 				{/if}
 				<li>
 					<button
@@ -140,7 +140,7 @@
 						aria-selected={o.value === value}
 						onmousedown={(e) => { e.preventDefault(); choose(i); }}
 						onmouseenter={() => (activeIdx = i)}
-						class="flex w-full items-center justify-between px-2.5 py-1.5 text-left text-sm {i === activeIdx ? 'bg-gray-100 dark:bg-gray-800' : ''} {o.value === value ? 'font-medium text-cta-blue dark:text-highlight-blue' : 'text-gray-800 dark:text-gray-100'}"
+						class="flex w-full items-center justify-between px-2.5 py-1.5 text-left text-sm {i === activeIdx ? 'bg-grayblue-light dark:bg-gray-700' : ''} {o.value === value ? 'font-medium text-cta-blue dark:text-highlight-blue' : 'text-gray-800 dark:text-gray-100'}"
 					>
 						<span class="truncate">{o.label}</span>
 						{#if o.value === value}

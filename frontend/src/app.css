@@ -105,117 +105,161 @@
 	}
 }
 
-/* Shared form control styling, copied from the phishingclub field components so every
-   input, select and textarea reads the same: a soft grayblue fill, a transparent border
-   that turns brand blue on focus, and smooth transitions. Use the Field component for the
-   label + optional pill, and add `pc-control` to the native input/select/textarea. */
+/* Shared form control styling, matching the phishingclub field components so every
+   input, select and textarea reads the same: a soft grayblue fill, a border that turns
+   brand blue on focus with a light ring. Use the Field component for the label and
+   optional marker, and add `pc-control` to the native input/select/textarea. */
 @layer components {
-	/* every input/select/textarea: a visible rest border and a neutral fill so fields
-	   read as fields, not placeholder blocks; brand border + brighter fill on focus. */
 	.pc-control {
-		@apply w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-800 transition-colors duration-200 placeholder:text-gray-400 focus:border-cta-blue focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-highlight-blue dark:focus:bg-gray-800/60;
+		@apply w-full rounded-md border border-transparent bg-grayblue-light px-3 py-2 text-sm text-slate-800 transition-colors duration-200 placeholder:text-gray-500 focus:border-cta-blue focus:outline-none focus:ring-2 focus:ring-cta-blue/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-200 dark:placeholder:text-gray-500 dark:focus:border-highlight-blue dark:focus:ring-highlight-blue/30;
 	}
 	.pc-label-row {
 		@apply flex items-center gap-2 pb-1;
 	}
 	.pc-label {
-		@apply text-sm font-semibold text-gray-900 dark:text-white;
+		@apply text-sm font-semibold text-slate-600 dark:text-gray-300;
 	}
 	.pc-optional {
-		@apply rounded-md bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-700 dark:bg-gray-800/60 dark:text-gray-200;
+		@apply inline-flex h-5 items-center rounded bg-gray-100 px-1.5 text-xs font-normal leading-none text-slate-600 dark:bg-gray-700 dark:text-gray-300;
 	}
 	.pc-hint {
-		@apply mt-1 block text-sm text-gray-700 dark:text-gray-200;
+		@apply mt-1 block text-sm text-slate-600 dark:text-gray-300;
 	}
 
 	/* surfaces and text tiers, named once so every page reads the same. the card is the
 	   one content surface; the inset is a well inside it (code, meta, preview tiles).
 	   text has three steps: primary (pc-label/pc-h1), body (pc-hint/pc-desc), muted. */
 	.pc-card {
-		@apply rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950;
+		@apply rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900;
 	}
 	.pc-inset {
-		@apply rounded-md bg-gray-50 dark:bg-gray-900;
+		@apply rounded-md bg-pleasant-gray dark:bg-gray-900;
 	}
 	.pc-muted {
-		@apply text-gray-500 dark:text-gray-400;
+		@apply text-slate-500 dark:text-gray-400;
+	}
+	/* a note that stands on its own: plain text in a neutral grey box, no icon and
+	   no color accent. the words carry the meaning. */
+	.pc-note-box {
+		@apply rounded-md border border-gray-200 bg-pleasant-gray px-3 py-2 text-sm text-slate-700 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-200;
 	}
 
-	/* one type scale for page and card headings so hierarchy reads clearly:
-	   a dominant page title, then card titles a clear step above body text.
-	   pc-h1 on an h1 tag also picks up Phudu from the base rule. one color for
-	   every title so sibling cards never drift. */
+	/* one type scale for page and card headings. pc-h1 on an h1 tag also picks up
+	   Phudu from the base rule. card titles are Title Case in body font. */
 	.pc-h1 {
-		@apply text-3xl font-bold text-gray-900 dark:text-white;
+		@apply text-3xl font-bold text-pc-darkblue dark:text-white;
 	}
 	.pc-card-title {
-		@apply text-lg font-semibold text-gray-900 dark:text-white;
+		@apply text-lg font-semibold text-slate-800 dark:text-gray-100;
 	}
-	/* card and section body copy: a comfortable reading size, high contrast in
-	   both themes (no washed out grey). */
 	.pc-desc {
-		@apply text-sm text-gray-700 dark:text-gray-200;
+		@apply text-sm text-slate-700 dark:text-gray-200;
 	}
 
-	/* list table furniture: one pager button, one kebab trigger, one dropdown menu
-	   and its items, so every list page reads and behaves the same. */
+	/* list tables: a soft grayblue header row and quiet row lines. the actions
+	   column is pinned to the right edge with a soft fade, never a hard line. */
+	.pc-thead {
+		@apply bg-grayblue-light text-slate-700 dark:bg-gray-800/60 dark:text-gray-200;
+	}
+	.pc-thead th {
+		@apply font-semibold;
+	}
+	.pc-sticky-action {
+		position: sticky;
+		right: 0;
+		z-index: 1;
+		background-color: var(--pc-sticky-bg, #ffffff);
+	}
+	.pc-sticky-action::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -1.25rem;
+		width: 1.25rem;
+		pointer-events: none;
+		background: linear-gradient(to right, transparent, var(--pc-sticky-bg, #ffffff));
+	}
+	thead .pc-sticky-action {
+		--pc-sticky-bg: #ebeaf9; /* grayblue-light */
+	}
+	tr:hover > .pc-sticky-action {
+		--pc-sticky-bg: #f8f8ff; /* pleasant-gray, the row hover */
+	}
+	:root.dark .pc-sticky-action {
+		--pc-sticky-bg: #111827; /* gray-900, the dark card */
+	}
+	:root.dark thead .pc-sticky-action {
+		--pc-sticky-bg: #192231; /* gray-800/60 on gray-900 */
+	}
+	:root.dark tr:hover > .pc-sticky-action {
+		--pc-sticky-bg: #161e2c; /* gray-800/40 on gray-900 */
+	}
+	/* a cell that links to the row's page keeps the text color and underlines on hover */
+	.pc-cell-link {
+		@apply font-medium text-slate-800 underline-offset-2 hover:underline focus:outline-none focus-visible:underline dark:text-gray-100;
+	}
+
+	/* list furniture: pager buttons, the row kebab and its dropdown menu */
 	.pc-pager-btn {
-		@apply rounded-md border border-gray-300 px-3 py-1 font-medium text-gray-800 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-900;
+		@apply inline-flex h-9 w-9 items-center justify-center rounded-md bg-cta-blue text-white transition-colors hover:bg-active-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-500;
 	}
 	.pc-kebab {
-		@apply inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 text-lg leading-none text-gray-700 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/40 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
+		@apply inline-flex h-8 w-8 items-center justify-center rounded-md text-cta-blue transition-colors hover:bg-grayblue-light focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/40 dark:text-highlight-blue dark:hover:bg-gray-800;
 	}
 	.pc-menu {
 		@apply absolute right-0 z-20 mt-1 w-44 origin-top-right rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900;
 	}
 	.pc-menu-item {
-		@apply flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-gray-800 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-100 dark:hover:bg-gray-800;
+		@apply flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-grayblue-light disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-gray-800;
 	}
 	.pc-menu-item-danger {
-		@apply flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20;
+		@apply flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-700 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20;
 	}
 
-	/* three button tiers, applied mechanically for consistency. sentence case (no
-	   uppercase), one active/hover language, explicit disabled so a disabled CTA never
-	   reads as broken. */
+	/* page and card buttons: UPPERCASE, one blue primary per page, the rest
+	   secondary. a destructive action on a page is a red outline; the filled red
+	   button is only for the confirm inside a modal. */
 	.pc-btn-primary {
-		@apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/50 bg-cta-blue text-white hover:bg-active-blue disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-500;
+		@apply inline-flex items-center justify-center gap-2 rounded-md border border-transparent bg-cta-blue px-5 py-2 text-sm font-semibold uppercase text-white transition-colors hover:bg-active-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-highlight-blue dark:focus-visible:ring-offset-gray-900;
 	}
 	.pc-btn-secondary {
-		@apply inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/40 disabled:cursor-not-allowed disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-200 dark:hover:bg-gray-800;
+		@apply inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-5 py-2 text-sm font-semibold uppercase text-slate-700 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-500 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 dark:focus-visible:ring-highlight-blue dark:focus-visible:ring-offset-gray-900;
 	}
 	.pc-btn-danger {
-		@apply inline-flex items-center justify-center gap-2 rounded-md border border-red-300 bg-transparent px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-900/20;
+		@apply inline-flex items-center justify-center gap-2 rounded-md border border-red-600 bg-white px-5 py-2 text-sm font-semibold uppercase text-red-700 transition-colors hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-900/30 dark:focus-visible:ring-offset-gray-900;
+	}
+	.pc-btn-danger-solid {
+		@apply inline-flex items-center justify-center gap-2 rounded-md border border-transparent bg-red-600 px-5 py-2 text-sm font-semibold uppercase text-white transition-colors hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-gray-900;
 	}
 	.pc-btn-warn {
-		@apply inline-flex items-center justify-center gap-2 rounded-md border border-amber-300 bg-transparent px-4 py-2 text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-900/20;
+		@apply inline-flex items-center justify-center gap-2 rounded-md border border-amber-500 bg-white px-5 py-2 text-sm font-semibold uppercase text-amber-700 transition-colors hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/70 dark:bg-transparent dark:text-amber-300 dark:hover:bg-amber-900/20 dark:focus-visible:ring-offset-gray-900;
 	}
 
-	/* compact bordered buttons for table row and inline actions, so actions read as
-	   buttons rather than floating underlined text. one size, four intents. */
+	/* compact buttons for toolbars, table rows and inline actions. Title Case, not
+	   uppercase, so a row of them stays quiet. */
 	.pc-btn-xs-neutral {
-		@apply inline-flex items-center justify-center gap-1 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800;
+		@apply inline-flex items-center justify-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700;
 	}
 	.pc-btn-xs-blue {
-		@apply inline-flex items-center justify-center gap-1 rounded-md border border-highlight-blue px-2.5 py-1 text-xs font-medium text-cta-blue transition-colors hover:bg-grayblue-light focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-active-blue dark:text-pc-dusty-light-blue dark:hover:bg-pc-darkblue/40;
+		@apply inline-flex items-center justify-center gap-1 rounded-md border border-cta-blue bg-white px-2.5 py-1 text-xs font-semibold text-cta-blue transition-colors hover:bg-grayblue-light focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-highlight-blue dark:bg-transparent dark:text-highlight-blue dark:hover:bg-gray-800;
 	}
 	.pc-btn-xs-warn {
-		@apply inline-flex items-center justify-center gap-1 rounded-md border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-900/20;
+		@apply inline-flex items-center justify-center gap-1 rounded-md border border-amber-500 bg-white px-2.5 py-1 text-xs font-semibold text-amber-700 transition-colors hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/70 dark:bg-transparent dark:text-amber-300 dark:hover:bg-amber-900/20;
 	}
 	.pc-btn-xs-danger {
-		@apply inline-flex items-center justify-center gap-1 rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-900/20;
+		@apply inline-flex items-center justify-center gap-1 rounded-md border border-red-600 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-900/30;
 	}
 }
 
 /* explicit body background so the viewport never flashes a UA default or bleeds
-   light behind a page that does not fully cover it. Light: pleasant-gray; dark:
-   pc-darkblue tinted near black. */
+   light behind a page that does not fully cover it. Light: white; dark: gray-900. */
 body {
-	background-color: #f6f6fb;
+	background-color: #ffffff;
 	color: #111827; /* gray-900: strong, readable body text (no washed out grey) */
 }
 :root.dark body {
-	background-color: #0a0e1f;
+	background-color: #111827; /* gray-900 */
 	color: #f9fafb; /* near white in dark mode */
 }
 

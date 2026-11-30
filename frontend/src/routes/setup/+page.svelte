@@ -73,16 +73,14 @@
 	}
 </script>
 
-<div class="min-h-screen bg-gray-50 px-4 py-10 text-gray-800 dark:bg-gray-900 dark:text-gray-100 sm:py-16">
+<div class="min-h-screen bg-white px-4 py-10 text-slate-800 dark:bg-gray-900 dark:text-gray-100 sm:py-16">
 	<div class="mx-auto w-full {step === 1 ? 'max-w-md' : 'max-w-3xl'}">
 		<div class="mb-6 flex items-center justify-between gap-3">
 			<div class="flex items-center gap-2.5">
-				<span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cta-blue text-white">
-					<BrandMark class="h-5 w-5" />
-				</span>
-				<span class="font-phudu text-xl font-bold tracking-tight">Bait Box</span>
+				<BrandMark class="h-7 w-7 shrink-0 text-cta-blue dark:text-highlight-blue" />
+				<span class="font-phudu text-2xl font-bold text-pc-darkblue dark:text-white">Bait Box</span>
 			</div>
-			<button type="button" onclick={logout} class="text-sm font-medium text-gray-700 underline-offset-4 hover:text-gray-900 hover:underline dark:text-gray-200 dark:hover:text-white">Log out</button>
+			<button type="button" onclick={logout} class="pc-btn-xs-neutral">Log Out</button>
 		</div>
 
 		<!-- progress -->
@@ -92,24 +90,24 @@
 				<li class="flex items-center gap-2" aria-current={step === s.n ? 'step' : undefined}>
 					<span
 						class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold {step > s.n
-							? 'bg-emerald-600 text-white'
+							? 'text-emerald-600 dark:text-emerald-400'
 							: step === s.n
 								? 'bg-cta-blue text-white'
-								: 'border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200'}"
+								: 'bg-grayblue-light text-slate-700 dark:bg-gray-800 dark:text-gray-200'}"
 					>
 						{#if step > s.n}
 							<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
 						{:else}{s.n}{/if}
 					</span>
-					<span class={step === s.n ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-200'}>{s.label}</span>
+					<span class={step === s.n ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-gray-300'}>{s.label}</span>
 				</li>
 			{/each}
-			<li class="ml-auto text-gray-700 dark:text-gray-200">Step {step} of 2</li>
+			<li class="ml-auto pc-muted">Step {step} of 2</li>
 		</ol>
 
 		{#if step === 1}
-			<Card padding="xl" class="shadow-sm">
-				<h1 class="pc-card-title">{mustRename ? 'Set your own login' : 'Set your own password'}</h1>
+			<Card padding="xl">
+				<h1 class="pc-card-title">{mustRename ? 'Set Your Own Login' : 'Set Your Own Password'}</h1>
 				<p class="mt-2 pc-desc">{mustRename ? 'Choose a new username and password.' : 'Choose a new password.'}</p>
 				<form class="mt-6 space-y-4" onsubmit={changePassword}>
 					{#if mustRename}
@@ -136,13 +134,13 @@
 			</Card>
 		{:else}
 			<div class="mb-5">
-				<h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Add a second factor</h1>
+				<h1 class="pc-h1">Add a Second Factor</h1>
 				<p class="mt-2 pc-desc">
 					Optional. You can also do this later in Settings.
 				</p>
 			</div>
 			<div class="grid items-start gap-6 md:grid-cols-2">
-				<TotpCard title="Authenticator app" allowDisable={false} bind:enabled={mfaEnabled} bind:loading={mfaLoading} />
+				<TotpCard title="Authenticator App" allowDisable={false} bind:enabled={mfaEnabled} bind:loading={mfaLoading} />
 				<PasskeyCard allowRemove={false} bind:passkeys bind:loading={passkeysLoading} />
 			</div>
 			<div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">

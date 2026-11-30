@@ -7,6 +7,7 @@
 	// onSearch(query) debounced; the parent runs the query and feeds back the matches
 	// through the packages prop, which the picker then shows as is (no client filter).
 	import { typeLabel } from '$lib/utils/packageType.js';
+	import Tag from '$lib/components/Tag.svelte';
 
 	let {
 		packages = [],
@@ -164,7 +165,7 @@
 			id={listboxId}
 			role="listbox"
 			aria-label={ariaLabel}
-			class="fixed z-[9999] max-h-72 overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-950"
+			class="fixed z-[9999] max-h-72 overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800"
 			style="top: {pos.top}px; left: {pos.left}px; width: {pos.width}px;"
 		>
 			{#if filtered.length}
@@ -180,12 +181,12 @@
 								pick(pkg);
 							}}
 							onmouseenter={() => (activeIdx = i)}
-							class="flex w-full items-center gap-3 px-3 py-2 text-left {i === activeIdx ? 'bg-gray-100 dark:bg-gray-800' : ''}"
+							class="flex w-full items-center gap-3 px-3 py-2 text-left {i === activeIdx ? 'bg-grayblue-light dark:bg-gray-700' : ''}"
 						>
-							<span class="w-28 shrink-0">
-								<span class="inline-block truncate rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(pkg.type)}</span>
+							<span class="flex min-w-0 flex-1 items-center gap-2">
+								<span class="truncate font-medium text-slate-800 dark:text-gray-100">{pkg.title || pkg.name}</span>
+								<Tag>{typeLabel(pkg.type)}</Tag>
 							</span>
-							<span class="min-w-0 flex-1 truncate font-medium text-gray-800 dark:text-gray-100">{pkg.title || pkg.name}</span>
 							<span class="max-w-[14rem] shrink-0 truncate text-right font-mono text-xs text-gray-600 dark:text-gray-400">{pkg.namespace}/{pkg.name}</span>
 						</button>
 					</li>

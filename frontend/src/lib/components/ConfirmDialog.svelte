@@ -8,9 +8,10 @@
 	import { confirmState, settleConfirm } from '$lib/stores/confirm.svelte.js';
 	import Button from '$lib/components/Button.svelte';
 
-	let dialogEl;
-	let confirmBtn;
+	let dialogEl = $state(null);
+	let confirmBtn = $state(null);
 	let prevFocus = null;
+	const destructive = $derived(confirmState.tone !== 'affirmative');
 
 	function focusable() {
 		if (!dialogEl) return [];
@@ -55,32 +56,27 @@
 {#if confirmState.open}
 	<div
 		transition:fade={{ duration: motionDuration(120) }}
-		class="fixed inset-0 z-[60] bg-black/50"
+		class="fixed inset-0 z-[60] bg-pc-darkblue/70 dark:bg-black/70"
 		onclick={() => settleConfirm(false)}
 		aria-hidden="true"
 	></div>
 	<!-- the confirm sits above any open Modal (z-50), so a confirm raised from inside a
 	     modal, such as the move or rename dependents warning, is never hidden behind it. -->
-	<div class="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-		<div
-			bind:this={dialogEl}
-			class="w-full max-w-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 p-6 shadow-xl"
-		>
-			<h2 id="confirm-title" class="font-phudu text-lg font-bold text-gray-900 dark:text-gray-100">{confirmState.title}</h2>
+	<div class="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby={confirmState.body ? 'confirm-body' : undefined}>
+		<div bind:this={dialogEl} class="pointer-events-auto flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-md bg-white shadow-2xl ring-1 ring-white/10 dark:bg-gray-800">
+			<div class="shrink-0 px-5 py-3 text-white sm:px-6 {destructive ? 'bg-red-700' : 'bg-cta-blue'}">
+				<h2 id="confirm-title" class="break-words text-lg font-semibold uppercase sm:text-xl">{confirmState.title}</h2>
+			</div>
 			{#if confirmState.body}
-				<p class="mt-2 text-sm text-gray-700 dark:text-gray-100">{confirmState.body}</p>
+				<p id="confirm-body" class="min-h-0 overflow-y-auto px-5 py-5 text-sm text-slate-700 dark:text-gray-200 sm:px-6">{confirmState.body}</p>
 			{/if}
-			<div class="mt-6 flex justify-end gap-2">
+			<div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-gray-200 px-5 py-4 dark:border-gray-700 sm:px-6">
+				<Button variant="secondary" onclick={() => settleConfirm(false)}>Cancel</Button>
 				<Button
-					variant="secondary"
-					onclick={() => settleConfirm(false)}
-				>Cancel</Button>
-				<button
-					bind:this={confirmBtn}
-					type="button"
+					bind:el={confirmBtn}
+					variant={destructive ? 'danger-solid' : 'primary'}
 					onclick={() => settleConfirm(true)}
-					class="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-500"
-				>{confirmState.confirmLabel}</button>
+				>{confirmState.confirmLabel}</Button>
 			</div>
 		</div>
 	</div>

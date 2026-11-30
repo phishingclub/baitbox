@@ -110,19 +110,19 @@
 
 <div
 	class={fullscreen
-		? 'fixed inset-0 z-40 flex flex-col bg-white p-3 dark:bg-gray-950'
+		? 'fixed inset-0 z-40 flex flex-col bg-white p-3 dark:bg-gray-900'
 		: 'flex flex-col'}
 >
 	<!-- toolbar -->
 	<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-		<h2 class="text-sm font-semibold text-gray-900 dark:text-white">{filename}</h2>
+		<h2 class="font-mono text-sm font-semibold text-slate-800 dark:text-gray-100">{filename}</h2>
 		<div class="flex items-center gap-2 text-sm">
 			{#if groups && !collapsed}
 				<select
 					onchange={insertVar}
 					aria-label="Insert a variable"
 					title="Insert a Phishing Club variable"
-					class="rounded border border-gray-300 bg-white py-1.5 px-2 text-sm font-medium text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800"
+					class="cursor-pointer rounded-md border border-gray-300 bg-white py-1 pl-2 text-xs font-semibold text-slate-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
 				>
 					<option value="">Insert variable…</option>
 					{#each Object.entries(groups) as [group, items]}
@@ -137,10 +137,8 @@
 				aria-pressed={showPreview}
 				disabled={collapsed}
 				onclick={() => (showPreview = !showPreview)}
-				class="rounded border px-3 py-1.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 {showPreview
-					? 'border-cta-blue bg-cta-blue text-white'
-					: 'border-gray-300 text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800'}"
-				>{showPreview ? 'Hide preview' : 'Show preview'}</button
+				class="pc-btn-xs-neutral {showPreview ? 'border-cta-blue bg-grayblue-light text-cta-blue dark:border-highlight-blue dark:bg-gray-700 dark:text-white' : ''}"
+				>{showPreview ? 'Hide Preview' : 'Show Preview'}</button
 			>
 			<button
 				type="button"
@@ -148,9 +146,7 @@
 				disabled={collapsed}
 				onclick={() => vimPref.toggle()}
 				title="Toggle vim keybindings (Ctrl+Alt+V)"
-				class="rounded border px-3 py-1.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 {vimOn
-					? 'border-cta-blue bg-cta-blue text-white'
-					: 'border-gray-300 text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800'}"
+				class="pc-btn-xs-neutral {vimOn ? 'border-cta-blue bg-grayblue-light text-cta-blue dark:border-highlight-blue dark:bg-gray-700 dark:text-white' : ''}"
 				>Vim</button
 			>
 			{#if !fullscreen}
@@ -159,7 +155,7 @@
 					aria-pressed={collapsed}
 					onclick={() => (collapsed = !collapsed)}
 					title={collapsed ? 'Expand editor' : 'Minimize editor'}
-					class="rounded border border-gray-300 px-3 py-1.5 font-medium text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800"
+					class="pc-btn-xs-neutral"
 					>{collapsed ? 'Expand' : 'Minimize'}</button
 				>
 			{/if}
@@ -169,8 +165,8 @@
 				disabled={collapsed}
 				onclick={toggleFullscreen}
 				title={fullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
-				class="rounded border border-gray-300 px-3 py-1.5 font-medium text-gray-800 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800"
-				>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button
+				class="pc-btn-xs-neutral"
+				>{fullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</button
 			>
 		</div>
 	</div>
@@ -179,7 +175,7 @@
 		<button
 			type="button"
 			onclick={() => (collapsed = false)}
-			class="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 py-3 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
+			class="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 py-3 text-xs font-medium text-slate-700 transition-colors hover:bg-pleasant-gray dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800/40"
 		>
 			<svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
 				<path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
@@ -195,7 +191,7 @@
 			: 'h-[32rem] lg:h-[60vh]'}"
 	>
 		<div class="flex min-h-0 min-w-0 flex-col" style={editorFlex}>
-			<div class="min-h-0 flex-1 rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-950">
+			<div class="min-h-0 flex-1 rounded-md border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900">
 				<CodeEditor bind:value {lang} {type} chrome={false} bind:vim={vimOn} bind:api={editorApi} fill />
 			</div>
 		</div>
@@ -217,7 +213,7 @@
 
 		{#if showPreview}
 			<div class="mt-3 flex min-h-0 min-w-0 flex-col lg:mt-0" style={previewFlex}>
-				<div class="flex min-h-0 flex-1 flex-col rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-950">
+				<div class="flex min-h-0 flex-1 flex-col rounded-md border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900">
 					{@render previewHeader?.()}
 					<div class="min-h-0 flex-1"><PreviewPane {srcdoc} /></div>
 				</div>

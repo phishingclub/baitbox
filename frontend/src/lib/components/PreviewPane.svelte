@@ -67,35 +67,35 @@
 	});
 </script>
 
-<div class={fullscreen ? 'fixed inset-0 z-50 flex flex-col bg-white p-3 dark:bg-gray-950' : 'flex h-full min-h-0 flex-col'}>
-	<div class="mb-2 flex items-center justify-between gap-2 text-sm text-gray-700 dark:text-gray-200">
+<div class={fullscreen ? 'fixed inset-0 z-50 flex flex-col bg-white p-3 dark:bg-gray-900' : 'flex h-full min-h-0 flex-col'}>
+	<div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700 dark:text-gray-200">
 		<span class="font-medium">{label}</span>
 		<div class="flex items-center gap-2">
-			<div class="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-700">
+			<div class="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600" role="group" aria-label="Preview size">
 				<button
 					type="button"
 					aria-pressed={dev === 'desktop'}
 					onclick={() => (dev = 'desktop')}
-					class="px-3 py-1.5 {dev === 'desktop' ? 'bg-cta-blue text-white' : 'text-gray-800 hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-gray-900'}">Desktop</button>
+					class="px-2.5 py-1 text-xs {dev === 'desktop' ? 'bg-grayblue-light text-cta-blue font-semibold dark:bg-gray-700 dark:text-white' : 'text-slate-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'}">Desktop</button>
 				<button
 					type="button"
 					aria-pressed={dev === 'mobile'}
 					onclick={() => (dev = 'mobile')}
-					class="border-l border-gray-300 px-3 py-1.5 dark:border-gray-700 {dev === 'mobile' ? 'bg-cta-blue text-white' : 'text-gray-800 hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-gray-900'}">Mobile</button>
+					class="border-l border-gray-300 px-2.5 py-1 text-xs dark:border-gray-600 {dev === 'mobile' ? 'bg-grayblue-light text-cta-blue font-semibold dark:bg-gray-700 dark:text-white' : 'text-slate-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'}">Mobile</button>
 			</div>
 			<button
 				type="button"
 				onclick={openNewWindow}
 				title="Open preview in a new window"
-				class="rounded border border-gray-300 px-3 py-1.5 font-medium text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800"
-			>New window</button>
+				class="pc-btn-xs-neutral"
+			>New Window</button>
 			<button
 				type="button"
 				aria-pressed={fullscreen}
 				onclick={toggleFullscreen}
 				title={fullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
-				class="rounded border border-gray-300 px-3 py-1.5 font-medium text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800"
-			>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
+				class="pc-btn-xs-neutral"
+			>{fullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</button>
 		</div>
 	</div>
 	<div
@@ -111,7 +111,7 @@
 			title={label}
 			name={frameName}
 			sandbox="allow-scripts allow-forms allow-popups"
-			class="h-full rounded border border-gray-200 bg-white dark:border-gray-800 {dev === 'mobile' ? 'mx-auto w-[375px] max-w-full' : 'w-full'}"
+			class="h-full rounded border border-gray-200 bg-white dark:border-gray-700 {dev === 'mobile' ? 'mx-auto w-[375px] max-w-full' : 'w-full'}"
 		></iframe>
 		<form bind:this={formEl} method="POST" action="/preview" target={frameName} enctype="multipart/form-data" class="hidden">
 			<textarea bind:this={htmlField} name="html"></textarea>

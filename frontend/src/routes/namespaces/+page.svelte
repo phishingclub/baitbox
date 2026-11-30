@@ -212,7 +212,7 @@
 {/if}
 
 <Card class="mt-6">
-	<h2 class="pc-card-title mb-3">New namespace</h2>
+	<h2 class="pc-card-title mb-3">New Namespace</h2>
 	<form onsubmit={(e) => { e.preventDefault(); create(); }} class="flex flex-wrap items-end gap-3">
 		<label class="relative text-sm">
 			<span class="pc-label">Name</span>
@@ -252,7 +252,7 @@
 	{:else if total === 0 && !query.trim()}
 		<EmptyState message="No namespaces yet. Create one above to start publishing packages." />
 	{:else}
-		<div class="border-b border-gray-100 dark:border-gray-800 p-3">
+		<div class="border-b border-gray-200 p-3 dark:border-gray-700">
 			<input
 				bind:value={query}
 				oninput={onSearchInput}
@@ -267,19 +267,19 @@
 			</EmptyState>
 		{:else}
 		<div class="overflow-x-auto transition-opacity {refreshing ? 'opacity-50' : ''}"><table class="w-full text-sm">
-			<thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-200">
+			<thead class="pc-thead">
 				<tr>
 					<SortHeader label="Name" column="name" {sortKey} {sortDir} onsort={sortBy} />
-					<th class="text-left px-4 py-2 font-medium">Visibility</th>
-					<th class="text-left px-4 py-2 font-medium">Packages</th>
-					<th class="text-left px-4 py-2 font-medium">Downloads</th>
-					<th class="text-left px-4 py-2 font-medium">Description</th>
-					<th class="px-4 py-2"></th>
+					<th class="text-left px-4 py-3">Visibility</th>
+					<th class="text-left px-4 py-3">Packages</th>
+					<th class="text-left px-4 py-3">Downloads</th>
+					<th class="text-left px-4 py-3">Description</th>
+					<th class="pc-sticky-action px-4 py-3"><span class="sr-only">Actions</span></th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each namespaces as ns (ns.id)}
-					<tr class="border-t border-gray-100 dark:border-gray-800">
+					<tr class="border-t border-gray-200 hover:bg-pleasant-gray dark:border-gray-700 dark:hover:bg-gray-800/40">
 						<td class="px-4 py-3 font-medium">
 							<span class="inline-flex items-center gap-2">
 								<span class="h-2.5 w-2.5 shrink-0 rounded-full {nsDotClass(ns.color)}" style={nsDotStyle(ns.color)}></span>
@@ -297,30 +297,30 @@
 									<StatusPill tone="private">private</StatusPill>
 								{/if}
 							</td>
-							<td class="px-4 py-3 text-gray-800 dark:text-gray-100">{ns.packageCount ?? 0}</td>
-							<td class="px-4 py-3 text-gray-800 dark:text-gray-100">{(ns.downloadCount ?? 0).toLocaleString()}</td>
+							<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{ns.packageCount ?? 0}</td>
+							<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{(ns.downloadCount ?? 0).toLocaleString()}</td>
 							<td class="px-4 py-3">
 								<input bind:value={edit.description} class="w-full rounded-md pc-control px-2 py-1" />
 								<ColorPicker bind:value={edit.color} />
 							</td>
-							<td class="px-4 py-3 text-right whitespace-nowrap">
+							<td class="pc-sticky-action px-4 py-3 text-right whitespace-nowrap">
 								<Button variant="blue" size="xs" onclick={() => saveEdit(ns)}>Save</Button>
-								<Button variant="neutral" size="xs" onclick={() => (editing = null)} class="ml-3">Cancel</Button>
+								<Button variant="neutral" size="xs" onclick={() => (editing = null)} class="ml-2">Cancel</Button>
 							</td>
 						{:else}
 							<td class="px-4 py-3">
 								<StatusPill tone={ns.visibility === 'public' ? 'public' : 'private'}>{ns.visibility}</StatusPill>
 							</td>
-							<td class="px-4 py-3 text-gray-800 dark:text-gray-100">
+							<td class="px-4 py-3 text-slate-700 dark:text-gray-200">
 								{#if ns.packageCount > 0}
-									<a href={`/packages?namespace=${encodeURIComponent(ns.name)}`} class="hover:underline" title={`View packages in ${ns.name}`}>{ns.packageCount}</a>
+									<a href={`/packages?namespace=${encodeURIComponent(ns.name)}`} class="pc-cell-link font-normal" title={`View packages in ${ns.name}`}>{ns.packageCount}</a>
 								{:else}
 									{ns.packageCount ?? 0}
 								{/if}
 							</td>
-							<td class="px-4 py-3 text-gray-800 dark:text-gray-100">{(ns.downloadCount ?? 0).toLocaleString()}</td>
-							<td class="px-4 py-3 text-gray-800 dark:text-gray-100">{ns.description}</td>
-							<td class="px-4 py-3 text-right whitespace-nowrap">
+							<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{(ns.downloadCount ?? 0).toLocaleString()}</td>
+							<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{ns.description}</td>
+							<td class="pc-sticky-action px-2 py-2 text-right whitespace-nowrap">
 								<RowMenu id={`ns-${ns.id}`} label={`Actions for ${ns.name}`}>
 									<button type="button" onclick={() => openRename(ns)} class="pc-menu-item">Rename</button>
 										<button type="button" onclick={() => startEdit(ns)} class="pc-menu-item">Edit</button>
@@ -342,7 +342,7 @@
 </Card>
 
 <Modal bind:open={renameOpen} title="Rename namespace" size="md">
-	<p class="text-sm text-gray-700 dark:text-gray-200">
+	<p class="pc-desc">
 		Renaming <span class="font-mono">{renameNs?.name}</span> changes the address of every package it owns.
 	</p>
 	<label class="relative mt-4 block text-sm">
@@ -358,7 +358,7 @@
 			<span class="absolute left-0 top-full mt-1 block whitespace-nowrap text-xs text-red-600 dark:text-red-400">A namespace named {renameName} already exists.</span>
 		{/if}
 	</label>
-	<p class="mt-5 font-mono text-xs text-gray-500 dark:text-gray-400">
+	<p class="mt-5 font-mono text-xs pc-muted">
 		{renameNs?.name}/… becomes {renameName || 'new-name'}/…
 	</p>
 	{#if renameImpact}
@@ -369,7 +369,7 @@
 					These packages break until republished:
 					<span class="mt-1 flex flex-wrap gap-1">
 						{#each renameImpact.externalDependents as dep}
-							<span class="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-200">{dep}</span>
+							<span class="rounded bg-grayblue-light px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-gray-700 dark:text-gray-200">{dep}</span>
 						{/each}
 					</span>
 				</span>
@@ -377,7 +377,7 @@
 		</Alert>
 	{/if}
 	{#snippet footer()}
-		<Button variant="neutral" onclick={() => (renameOpen = false)}>Cancel</Button>
+		<Button variant="secondary" onclick={() => (renameOpen = false)}>Cancel</Button>
 		<Button variant="primary" onclick={confirmRename} disabled={!renameCanConfirm}>Rename</Button>
 	{/snippet}
 </Modal>

@@ -19,6 +19,7 @@
 	import { compareSemver } from '$lib/utils/semver.js';
 	import { bumpPatch, decodeText, yamlStr } from '$lib/utils/authoring.js';
 	import { typeLabel } from '$lib/utils/packageType.js';
+	import Tag from '$lib/components/Tag.svelte';
 
 	// A bundle is a named set of existing packages installed and uninstalled
 	// together. It carries no content of its own; it references published packages
@@ -498,14 +499,14 @@
 		{:else if versionExists}
 			<p class="mt-2 text-xs text-red-600 dark:text-red-400">Version {form.version} already exists; bump it (latest is {highestExisting}).</p>
 		{:else if versionNotHigher}
-			<p class="mt-2 text-xs text-amber-700 dark:text-amber-300">Version is lower than the current latest ({highestExisting}); it publishes but will not become the latest.</p>
+			<p class="mt-2 text-xs text-slate-700 dark:text-gray-200">Version is lower than the current latest ({highestExisting}); it publishes but will not become the latest.</p>
 		{/if}
 		{#if publishError}
 			<Alert variant="danger" title="Not published." class="mt-3">{publishError}</Alert>
 		{/if}
 	</Card>
 
-	<div class="mt-4 flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-gray-200 dark:border-gray-800">
+	<div class="mt-4 flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-gray-200 dark:border-gray-700">
 		{#each tabList as [key, lbl]}
 			<button type="button" onclick={() => (tab = key)} aria-current={tab === key ? 'page' : undefined} class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-semibold transition-colors {tab === key ? 'border-cta-blue text-cta-blue dark:border-highlight-blue dark:text-highlight-blue' : 'border-transparent text-gray-700 hover:text-gray-700 dark:text-gray-200 dark:hover:text-gray-200'}">{lbl}</button>
 		{/each}
@@ -516,18 +517,17 @@
 	<!-- referenced packages -->
 	<Card class="mt-6 space-y-3">
 		<div class="flex items-center gap-2">
-			<h2 class="pc-card-title">Packages in this bundle</h2>
-			<span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200">{picked.length}</span>
+			<h2 class="pc-card-title">Packages in This Bundle <span class="font-normal tabular-nums pc-muted">({picked.length})</span></h2>
 		</div>
 		<p class="pc-desc">Reference the published packages this bundle installs. Name the bundle first; only packages this bundle is allowed to reference are listed. Phishing Club installs at most {MAX_BUNDLE_PACKAGES} packages per bundle, and the bundle together with the latest version of each package may unpack to at most 64 MiB.</p>
 		{#if picked.length}
-			<ul class="divide-y divide-gray-200 dark:divide-gray-800">
+			<ul class="divide-y divide-gray-200 dark:divide-gray-700">
 				{#each picked as p (p.id)}
 					<li class="flex items-center gap-3 py-2.5">
-						<span class="w-28 shrink-0">
-							<span class="inline-block truncate rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(p.type)}</span>
+						<span class="flex min-w-0 flex-1 items-center gap-2">
+							<span class="truncate font-medium text-slate-800 dark:text-gray-100">{p.title}</span>
+							<Tag>{typeLabel(p.type)}</Tag>
 						</span>
-						<span class="min-w-0 flex-1 truncate font-medium text-gray-800 dark:text-gray-100">{p.title}</span>
 						<span class="max-w-[16rem] shrink-0 truncate text-right font-mono text-xs pc-muted">{p.id}</span>
 						<Button variant="danger" size="xs" onclick={() => removePackage(p.id)}>Remove</Button>
 					</li>
@@ -550,7 +550,7 @@
 	<Card class="mt-6 space-y-3">
 		<div class="flex items-center justify-between gap-2">
 			<div class="flex items-center gap-2">
-				<h2 class="pc-card-title">Campaign templates</h2>
+				<h2 class="pc-card-title">Campaign Templates</h2>
 				<span class="pc-optional">optional</span>
 			</div>
 			<Button variant="neutral" size="xs" onclick={addTemplate} disabled={picked.length === 0}>Add campaign template</Button>
@@ -561,7 +561,7 @@
 			<p class="pc-desc">Wire the referenced pieces into campaigns. Each template's slots offer the entities from the packages above.</p>
 		{/if}
 		{#each templates as t (t.tid)}
-			<div class="rounded-lg border border-gray-200 p-4 space-y-3 dark:border-gray-800">
+			<div class="rounded-lg border border-gray-200 p-4 space-y-3 dark:border-gray-700">
 				<div class="flex items-end gap-2">
 					<Field label="Template name" class="flex-1"><input bind:value={t.name} placeholder="Campaign" class="pc-control" /></Field>
 					<Button variant="danger" size="xs" onclick={() => removeTemplate(t.tid)}>Remove</Button>
@@ -606,10 +606,10 @@
 		<Checkbox bind:checked={shareVars} label="Share variables with the same name across packages (filled once on install)" />
 		{#if mergedVars.length}
 			<p class="pc-desc">On install, the operator fills these values{shareVars ? ', shared where names match' : ', one set per package'}:</p>
-			<ul class="divide-y divide-gray-200 dark:divide-gray-800">
+			<ul class="divide-y divide-gray-200 dark:divide-gray-700">
 				{#each mergedVars as v}
 					<li class="flex items-center gap-2 py-1.5 text-sm">
-						<code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs dark:bg-gray-800">@@{v.name}@@</code>
+						<code class="rounded bg-grayblue-light px-1.5 py-0.5 text-xs dark:bg-gray-800">@@{v.name}@@</code>
 						<span class="pc-muted">{v.type}{v.required ? ' · required' : ''}</span>
 						<span class="ml-auto text-xs pc-muted">{v.from.join(', ')}</span>
 					</li>
@@ -620,10 +620,10 @@
 		{/if}
 		{#if pickVars.length}
 			<p class="pc-desc">The installer provides these by choosing one of their own existing entities at install:</p>
-			<ul class="divide-y divide-gray-200 dark:divide-gray-800">
+			<ul class="divide-y divide-gray-200 dark:divide-gray-700">
 				{#each pickVars as v}
 					<li class="flex items-center gap-2 py-1.5 text-sm">
-						<code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs dark:bg-gray-800">@@{v.name}@@</code>
+						<code class="rounded bg-grayblue-light px-1.5 py-0.5 text-xs dark:bg-gray-800">@@{v.name}@@</code>
 						<span class="pc-muted">{v.pick}{v.required ? ' · required' : ''}</span>
 						<span class="ml-auto text-xs pc-muted">provided by installer at install</span>
 					</li>

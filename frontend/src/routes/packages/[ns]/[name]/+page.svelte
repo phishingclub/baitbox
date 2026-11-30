@@ -22,6 +22,7 @@
 	import { typeLabel } from '$lib/utils/packageType.js';
 	import { nsDotClass, nsDotStyle, tagChipClass, tagChipStyle } from '$lib/utils/nsColor.js';
 	import { compareSemver, highestVersion } from '$lib/utils/semver.js';
+	import Tag from '$lib/components/Tag.svelte';
 	import { fillPreview } from '$lib/utils/pcVariables.js';
 
 	// syntax highlighting language for a source file, so the read only detail view
@@ -542,12 +543,12 @@
 <svelte:head><title>{ns}/{name} · Bait Box</title></svelte:head>
 <svelte:window onkeydown={onLightboxKey} />
 
-<div class="flex items-center justify-between">
-	<div>
+<div class="flex flex-wrap items-center justify-between gap-3">
+	<div class="min-w-0">
 		<div class="flex items-center gap-2">
-			<h1 class="flex items-center gap-2">
+			<h1 class="flex min-w-0 items-center gap-2">
 				<span class="h-3 w-3 shrink-0 rounded-full {nsDotClass(pkg?.namespaceColor)}" style={nsDotStyle(pkg?.namespaceColor)}></span>
-				<span class="font-body text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">{pkg?.title || name}</span>
+				<span class="font-body text-2xl font-semibold text-pc-darkblue dark:text-gray-100">{pkg?.title || name}</span>
 			</h1>
 			<Help title="Install & publish">
 				<p>To install from Phishing Club, open the <strong>Library</strong> page, add this registry with <strong>Add Bait Box</strong>, then find this package in the <strong>Library</strong>. A private package also needs a read token.</p>
@@ -558,13 +559,13 @@
 		     operator references in a runbook or shares with a teammate, so keep it
 		     below the friendly title with a one click copy. -->
 		<div class="mt-1 flex items-center gap-2">
-			<span class="font-mono text-sm text-gray-600 dark:text-gray-400">{ns}/{name}</span>
+			<span class="font-mono text-sm pc-muted">{ns}/{name}</span>
 			<button
 				type="button"
 				onclick={copyAddress}
 				title="Copy the package address"
 				aria-label="Copy the package address"
-				class="rounded border border-gray-300 px-2 py-0.5 font-sans text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+				class="pc-btn-xs-neutral"
 			>{copiedAddr ? 'Copied' : 'Copy address'}</button>
 		</div>
 	</div>
@@ -573,9 +574,9 @@
 			<div class="relative">
 				<Button variant="secondary" onclick={() => (exportOpen = !exportOpen)}>Export</Button>
 				{#if exportOpen}
-					<div class="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-950">
-						<a href={`/admin/packages/${ns}/${name}/export?latest=true`} download={`${ns}-${name}-latest.tar.gz`} onclick={() => (exportOpen = false)} class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">Latest version</a>
-						<a href={`/admin/packages/${ns}/${name}/export`} download={`${ns}-${name}.tar.gz`} onclick={() => (exportOpen = false)} class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">All versions</a>
+					<div class="pc-menu">
+						<a href={`/admin/packages/${ns}/${name}/export?latest=true`} download={`${ns}-${name}-latest.tar.gz`} onclick={() => (exportOpen = false)} class="pc-menu-item">Latest version</a>
+						<a href={`/admin/packages/${ns}/${name}/export`} download={`${ns}-${name}.tar.gz`} onclick={() => (exportOpen = false)} class="pc-menu-item">All versions</a>
 					</div>
 					<!-- catch an outside click so the export menu closes. -->
 					<button type="button" class="fixed inset-0 z-10 cursor-default" aria-label="Close export menu" onclick={() => (exportOpen = false)}></button>
@@ -600,8 +601,8 @@
 {:else if !pkg}
 	<p class="mt-6 text-sm text-gray-700 dark:text-gray-200">Package not found.</p>
 {:else}
-	<div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
-		<span>{typeLabel(pkg.type)}</span>
+	<div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+		<Tag>{typeLabel(pkg.type)}</Tag>
 		<StatusPill tone={pkg.visibility === 'public' ? 'public' : 'private'}>{pkg.visibility}</StatusPill>
 	</div>
 	{#if pkg?.tags && pkg.tags.length}
@@ -610,9 +611,8 @@
 				<button
 					type="button"
 					onclick={() => goto(`/packages?tag=${encodeURIComponent(t)}`)}
-					class="rounded px-2 py-0.5 text-xs {tagChipClass(tagColors[t])}"
-					style={tagChipStyle(tagColors[t])}
-				>{t}</button>
+					class="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue"
+				><Tag colors={tagChipClass(tagColors[t])} style={tagChipStyle(tagColors[t]) || undefined}>{t}</Tag></button>
 			{/each}
 		</div>
 	{/if}
@@ -620,7 +620,7 @@
 		<img
 			src={previewImg}
 			alt={`${name} preview`}
-			class="mt-3 h-28 w-auto max-w-[16rem] rounded-lg border border-gray-200 bg-white object-contain dark:border-gray-800 dark:bg-gray-900"
+			class="mt-3 h-28 w-auto max-w-[16rem] rounded-lg border border-gray-200 bg-white object-contain dark:border-gray-700 dark:bg-gray-900"
 		/>
 	{/if}
 	{#if pkg?.description}
@@ -635,16 +635,16 @@
 	{/if}
 
 	<div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-		<StatTile value={(pkg.versions || []).length.toLocaleString()} label="Versions" />
-		<StatTile value={(pkg.downloadCount ?? 0).toLocaleString()} label="Downloads" />
-		<StatTile value={latestVersion || '-'} label="Latest" />
-		<StatTile value={firstPublished ? new Date(firstPublished).toLocaleDateString() : '-'} label="First published" />
+		<StatTile value={(pkg.versions || []).length.toLocaleString()} label="Versions" icon="version" />
+		<StatTile value={(pkg.downloadCount ?? 0).toLocaleString()} label="Downloads" icon="download" />
+		<StatTile value={latestVersion || '-'} label="Latest" icon="package" />
+		<StatTile value={firstPublished ? new Date(firstPublished).toLocaleDateString() : '-'} label="First Published" icon="calendar" />
 	</div>
 
 	<Card padding="md" class="mt-6">
 		<div class="flex items-center justify-between">
 			<div class="flex items-center gap-2">
-				<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Preview images</h2>
+				<h2 class="pc-card-title">Preview Images</h2>
 				<Help title="Preview images">
 					<p>Images shown when browsing this package in the Library and on this page.</p>
 					<p>They are <strong>package metadata</strong>, not shipped inside the package and not referenceable from content. Add or remove them any time; it does not publish a new version.</p>
@@ -669,12 +669,12 @@
 						ondragstart={() => (dragFrom = i)}
 						ondragover={(e) => e.preventDefault()}
 						ondrop={(e) => { e.preventDefault(); onPreviewDrop(i); }}
-						class="group relative cursor-move overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800 {dragFrom === i ? 'opacity-50' : ''}">
+						class="group relative cursor-move overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 {dragFrom === i ? 'opacity-50' : ''}">
 						<button type="button" onclick={() => (lightbox = url)} class="block w-full" aria-label="Enlarge preview">
 							<img src={url} alt={`${name} preview`} draggable="false" class="h-32 w-full cursor-zoom-in bg-white object-cover dark:bg-gray-900" />
 						</button>
-						<span class="pointer-events-none absolute left-1 top-1 rounded bg-white px-1.5 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-950 dark:text-gray-200">{i + 1}</span>
-						<Button variant="danger" size="xs" onclick={() => removePreview(url)} class="absolute right-1 top-1 bg-white opacity-0 shadow-sm focus-visible:opacity-100 group-hover:opacity-100 dark:bg-gray-950">Remove</Button>
+						<span class="pointer-events-none absolute left-1 top-1 rounded bg-white px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:bg-gray-900 dark:text-gray-200">{i + 1}</span>
+						<Button variant="danger" size="xs" onclick={() => removePreview(url)} class="absolute right-1 top-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100">Remove</Button>
 					</div>
 				{/each}
 			</div>
@@ -685,22 +685,22 @@
 
 	<div class="mt-6 grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
 		<Card padding="none" class="overflow-hidden">
-			<div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-800">
-				<span class="text-sm font-semibold text-gray-700 dark:text-gray-200">Versions</span>
+			<div class="flex items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+				<h2 class="pc-card-title">Versions</h2>
 				<Help title="Versions">
 					<p><strong>Yank</strong> hides a version from latest installs but keeps it installable by its exact version, so existing installs keep working. It is reversible.</p>
 					<p><strong>Delete</strong> removes a version permanently.</p>
 				</Help>
 			</div>
-			<ul class="max-h-[460px] divide-y divide-gray-100 dark:divide-gray-800 overflow-y-auto">
+			<ul class="max-h-[460px] divide-y divide-gray-200 dark:divide-gray-700 overflow-y-auto">
 				{#each pagedVersions as v (v.version)}
 					<li class="px-4 py-3">
 						<div class="min-w-0">
-							<button class="font-medium hover:underline {selected === v.version ? 'text-cta-blue dark:text-pc-dusty-light-blue' : ''}" onclick={() => selectVersion(v.version)}>{v.version}</button>
-							{#if v.version === latestVersion}<span class="ml-2 inline-flex"><StatusPill tone="latest">latest</StatusPill></span>{/if}
-							{#if v.yanked}<span class="ml-2 inline-flex"><StatusPill tone="yanked">yanked</StatusPill></span>{/if}
+							<button class="font-mono text-sm underline-offset-2 hover:underline {selected === v.version ? 'font-semibold text-slate-900 underline dark:text-white' : 'text-slate-700 dark:text-gray-200'}" aria-pressed={selected === v.version} onclick={() => selectVersion(v.version)}>{v.version}</button>
+							{#if v.version === latestVersion}<StatusPill tone="latest" class="ml-2 text-sm">Latest</StatusPill>{/if}
+							{#if v.yanked}<StatusPill tone="yanked" class="ml-2 text-sm">Yanked</StatusPill>{/if}
 							{#if versionMeta(v)}
-								<div class="mt-0.5 text-xs text-gray-700 dark:text-gray-200">{versionMeta(v)}</div>
+								<div class="mt-0.5 text-xs pc-muted">{versionMeta(v)}</div>
 							{/if}
 						</div>
 						<div class="mt-2 flex flex-wrap gap-2 text-xs">
@@ -731,7 +731,7 @@
 						<div>
 							<div class="text-xs font-mono text-gray-700 dark:text-gray-200 mb-1">{f.path}</div>
 							{#if f.binary}
-								<div class="rounded border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 p-3 text-xs text-gray-700 dark:text-gray-200">Binary file ({(f.bytes / 1024).toFixed(1)} KB), not shown.</div>
+								<div class="pc-note-box text-xs text-gray-700 dark:text-gray-200">Binary file ({(f.bytes / 1024).toFixed(1)} KB), not shown.</div>
 							{:else}
 								<CodeEditor value={f.text} lang={langForPath(f.path)} readonly />
 							{/if}
@@ -743,7 +743,7 @@
 				<div class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">{previewLabel} {selected ? `(${selected})` : ''}</div>
 				<div class="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-auto sm:grid-cols-3 content-start">
 					{#each assetFiles as f (f.name)}
-						<div class="overflow-hidden rounded border border-gray-200 dark:border-gray-800">
+						<div class="overflow-hidden rounded border border-gray-200 dark:border-gray-700">
 							{#if f.src}
 								<img src={f.src} alt={f.name} class="h-24 w-full bg-gray-50 object-contain dark:bg-gray-900" />
 							{:else}
@@ -774,7 +774,7 @@
 	{#if assetSettings.length}
 		<Card padding="md" class="mt-6">
 			<div class="flex items-center gap-2">
-				<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Asset settings</h2>
+				<h2 class="pc-card-title">Asset Settings</h2>
 				<Help title="Asset settings">
 					<p>How Phishing Club serves each file after install: its content type, extra response headers and the allow / deny lists that decide who gets it.</p>
 					<p>A list written as <code>@@NAME@@</code> is one the installer picks from their own lists.</p>
@@ -782,7 +782,7 @@
 			</div>
 			<ul class="mt-3 space-y-3">
 				{#each assetSettings as a (a.file)}
-					<li class="rounded-lg border border-gray-200 dark:border-gray-800 p-3">
+					<li class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
 						<div class="flex flex-wrap items-center gap-2">
 							<span class="font-medium text-gray-900 dark:text-gray-100">{a.name || a.path.split('/').pop()}</span>
 							<code class="text-xs text-gray-700 dark:text-gray-200">{assetRef(a.path)}</code>
@@ -801,7 +801,7 @@
 								<dt class="pc-label">Allow / deny</dt>
 								<dd class="flex flex-wrap gap-1.5">
 									{#each a.lists as l, li (li)}
-										<span class="rounded px-2 py-0.5 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">{l.label}{#if l.pick}<span class="ml-1 text-gray-600 dark:text-gray-300">installer picks</span>{/if}</span>
+										<span class="rounded bg-grayblue-light px-2 py-0.5 text-slate-700 dark:bg-gray-700 dark:text-gray-200">{l.label}{#if l.pick}<span class="ml-1 text-gray-600 dark:text-gray-300">installer picks</span>{/if}</span>
 									{/each}
 								</dd>
 							{/if}
@@ -814,21 +814,21 @@
 
 	{#if attachmentList.length}
 		<Card padding="md" class="mt-6">
-			<h2 class="text-sm font-semibold text-gray-900 dark:text-white">Attachments</h2>
+			<h2 class="pc-card-title">Attachments</h2>
 			<ul class="mt-3 space-y-3">
 				{#each attachmentList as a (a.file)}
-					<li class="flex items-start gap-3 rounded-lg border border-gray-200 dark:border-gray-800 p-3">
+					<li class="flex items-start gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
 						{#if a.src}
-							<img src={a.src} alt={a.display} class="h-16 w-16 shrink-0 rounded border border-gray-200 bg-white object-contain dark:border-gray-800 dark:bg-gray-900" />
+							<img src={a.src} alt={a.display} class="h-16 w-16 shrink-0 rounded border border-gray-200 bg-white object-contain dark:border-gray-700 dark:bg-gray-900" />
 						{:else}
-							<div class="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-gray-200 bg-gray-50 text-xs text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200">file</div>
+							<div class="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-gray-200 bg-gray-50 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">file</div>
 						{/if}
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">
 								<span class="font-medium text-gray-900 dark:text-gray-100">{a.display}</span>
-								{#if a.embedded}<span class="rounded px-2 py-0.5 text-xs bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">Embedded</span>{/if}
-								{#if a.inline}<span class="rounded px-2 py-0.5 text-xs bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">Inline</span>{/if}
-								{#if a.calendar}<span class="rounded px-2 py-0.5 text-xs bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">Calendar</span>{/if}
+								{#if a.embedded}<Tag>Embedded</Tag>{/if}
+								{#if a.inline}<Tag>Inline</Tag>{/if}
+								{#if a.calendar}<Tag>Calendar</Tag>{/if}
 								{#if a.emailName && attachmentEmails.size > 1}<span class="text-xs text-gray-600 dark:text-gray-300">{a.emailName}</span>{/if}
 							</div>
 							<div class="mt-0.5 font-mono text-xs text-gray-700 dark:text-gray-200">{a.basename}</div>
@@ -845,29 +845,29 @@
 	{/if}
 
 		<Card padding="none" class="mt-6 overflow-hidden">
-			<div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-800">
-				<span class="text-sm font-semibold text-gray-700 dark:text-gray-200">Variables {selected ? `(${selected})` : ''}</span>
+			<div class="flex items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+				<h2 class="pc-card-title">Variables {selected ? `(${selected})` : ''}</h2>
 				<Help title="Variables">
 					<p>Values the installer provides at install time. A <strong>secret</strong> is required and its value is never shipped in the package.</p>
 				</Help>
 			</div>
 			{#if source && source.variables && source.variables.length}
 				<div class="overflow-x-auto"><table class="w-full text-sm">
-					<thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-200">
+					<thead class="pc-thead">
 						<tr>
-							<th class="text-left px-4 py-2 font-medium">Name</th>
-							<th class="text-left px-4 py-2 font-medium">Type</th>
-							<th class="text-left px-4 py-2 font-medium">Required</th>
-							<th class="text-left px-4 py-2 font-medium">Default</th>
-							<th class="text-left px-4 py-2 font-medium">Description</th>
+							<th class="text-left px-4 py-3">Name</th>
+							<th class="text-left px-4 py-3">Type</th>
+							<th class="text-left px-4 py-3">Required</th>
+							<th class="text-left px-4 py-3">Default</th>
+							<th class="text-left px-4 py-3">Description</th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each pagedVars as v (v.name)}
-							<tr class="border-t border-gray-100 dark:border-gray-800">
+							<tr class="border-t border-gray-200 hover:bg-pleasant-gray dark:border-gray-700 dark:hover:bg-gray-800/40">
 								<td class="px-4 py-3"><code>@@{v.name}@@</code></td>
 								<td class="px-4 py-3">
-									<span class="rounded px-2 py-0.5 text-xs {v.type === 'secret' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'}">{v.type}</span>
+									<Tag>{v.type}</Tag>
 								</td>
 								<td class="px-4 py-3">{v.required ? 'yes' : 'no'}</td>
 								<td class="px-4 py-3 text-gray-700 dark:text-gray-200">{v.default ?? 'none'}</td>
@@ -884,14 +884,14 @@
 
 		{#if source && source.dependencies && source.dependencies.length}
 			<Card padding="none" class="mt-6 overflow-hidden">
-				<div class="px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 border-b border-gray-100 dark:border-gray-800">
+				<div class="px-4 py-3 pc-card-title border-b border-gray-200 dark:border-gray-700">
 					Dependencies {selected ? `(${selected})` : ''}
 				</div>
 				<p class="px-4 pt-3 text-xs text-gray-700 dark:text-gray-200">Other packages this one reuses. They install automatically when this package is installed.</p>
 				<ul class="px-4 py-3 space-y-1 text-sm">
 					{#each source.dependencies as d (d.id)}
 						<li class="flex items-center justify-between gap-2">
-							<a href={`/packages/${d.id}`} class="font-medium text-cta-blue hover:underline dark:text-pc-dusty-light-blue">{d.id}</a>
+							<a href={`/packages/${d.id}`} class="pc-cell-link">{d.id}</a>
 							{#if d.range && d.range !== '>=0.0.0'}<code class="text-xs text-gray-700 dark:text-gray-200">{d.range}</code>{/if}
 						</li>
 					{/each}
@@ -904,7 +904,7 @@
 	<!-- enlarged preview. click the overlay or press Escape to dismiss. -->
 	<button
 		type="button"
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-pc-darkblue/80 p-4 dark:bg-black/80"
 		onclick={() => (lightbox = null)}
 		aria-label="Close preview">
 		<img src={lightbox} alt={`${name} preview`} class="max-h-[90vh] max-w-[90vw] rounded-lg object-contain shadow-2xl" />

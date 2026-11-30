@@ -18,6 +18,8 @@
 	import ErrorCard from '$lib/components/ErrorCard.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import Select from '$lib/components/Select.svelte';
+	import Tag from '$lib/components/Tag.svelte';
+	import RelTime from '$lib/components/RelTime.svelte';
 	import { typeLabel, typeIconSvg } from '$lib/utils/packageType.js';
 	import { nsDotClass, nsDotStyle, tagChipClass, tagChipStyle } from '$lib/utils/nsColor.js';
 
@@ -239,7 +241,8 @@
 		const ok = await askConfirm({
 			title: 'Import package bundle',
 			body: `Import "${file.name}" into this registry? An existing package, version or namespace with the same name is kept; new rows and blobs are added.`,
-			confirmLabel: 'Import'
+			confirmLabel: 'Import',
+			tone: 'affirmative'
 		});
 		if (!ok) {
 			importInput.value = '';
@@ -299,14 +302,6 @@
 		load();
 		loadDrafts();
 	});
-
-	// short local date for the Updated column; blank if the timestamp is missing.
-	function fmtDate(s) {
-		if (!s) return '';
-		const d = new Date(s);
-		if (isNaN(d)) return '';
-		return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-	}
 </script>
 
 <PageHeader title="Packages">
@@ -328,22 +323,22 @@
 
 {#if drafts.length}
 	<Card padding="sm" class="mt-4">
-		<div class="mb-2 flex items-center gap-2">
-			<h2 class="pc-card-title">Drafts</h2>
-			<span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200">{drafts.length}</span>
-			<span class="text-sm text-gray-700 dark:text-gray-200">unpublished work, saved but not released</span>
+		<div class="mb-2 flex flex-wrap items-baseline gap-x-2">
+			<h2 class="pc-card-title whitespace-nowrap">Drafts <span class="font-normal tabular-nums pc-muted">({drafts.length})</span></h2>
+			<span class="text-sm pc-muted">Unpublished work, saved but not released</span>
 		</div>
-		<ul class="divide-y divide-gray-100 dark:divide-gray-800">
+		<ul class="divide-y divide-gray-200 dark:divide-gray-700">
 			{#each drafts as d}
 				<li class="flex items-center justify-between gap-3 py-2">
-					<a href={`/packages/new?draft=${d.namespace}/${d.name}`} class="min-w-0 flex-1">
-						<span class="font-medium text-gray-900 dark:text-white">{d.title || d.name}</span>
-						<span class="ml-2 font-mono text-xs text-gray-600 dark:text-gray-300">{d.namespace}/{d.name}</span>
-						<span class="ml-2 text-xs text-gray-600 dark:text-gray-300">{typeLabel(d.type)} · v{d.version}</span>
+					<a href={`/packages/new?draft=${d.namespace}/${d.name}`} class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm focus:outline-none">
+						<span class="pc-cell-link group-hover:underline group-focus-visible:underline">{d.title || d.name}</span>
+						<Tag>{typeLabel(d.type)}</Tag>
+						<span class="font-mono text-xs pc-muted">{d.namespace}/{d.name}</span>
+						<span class="text-xs tabular-nums pc-muted">v{d.version}</span>
 					</a>
 					<div class="flex items-center gap-2">
-						<Button href={`/packages/new?draft=${d.namespace}/${d.name}`} variant="neutral" size="xs" class="border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">Open</Button>
-						<Button variant="neutral" size="xs" onclick={() => discardDraft(d)} class="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-900/20">Discard</Button>
+						<Button href={`/packages/new?draft=${d.namespace}/${d.name}`} variant="neutral" size="xs">Open</Button>
+						<Button variant="danger" size="xs" onclick={() => discardDraft(d)}>Discard</Button>
 					</div>
 				</li>
 			{/each}
@@ -356,7 +351,7 @@
 		{#if view === 'grid'}
 			<div class="grid grid-cols-1 gap-5 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
 				{#each Array(4) as _, i (i)}
-					<div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
+					<div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
 						<div class="h-36 animate-pulse bg-gray-100 dark:bg-gray-900"></div>
 						<div class="space-y-2 p-4">
 							<div class="h-4 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
@@ -373,11 +368,11 @@
 		<ErrorCard bare message={loadError} onretry={load} />
 	{:else if total === 0 && !query.trim() && !hasActiveFilters}
 		<div class="p-8 text-center">
-			<p class="text-sm text-gray-700 dark:text-gray-200">No packages yet.</p>
+			<p class="pc-desc">No packages yet.</p>
 			<Button href="/packages/new" variant="primary" class="mt-3 inline-block">Author your first package</Button>
 		</div>
 	{:else}
-		<div class="space-y-3 border-b border-gray-200 dark:border-gray-800 p-3">
+		<div class="space-y-3 border-b border-gray-200 p-3 dark:border-gray-700">
 			<div class="flex flex-wrap items-end gap-3">
 				<div class="min-w-[12rem] flex-1">
 					<input
@@ -406,14 +401,14 @@
 							<Select value={sortValue} onchange={onGridSort} options={sortOptions} ariaLabel="Sort packages" class="mt-1" />
 						</div>
 					{/if}
-					<div class="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-700" role="group" aria-label="Package view">
+					<div class="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600" role="group" aria-label="Package view">
 						<button
 							type="button"
 							aria-pressed={view === 'grid'}
 							aria-label="Grid view"
 							title="Grid view"
 							onclick={() => setView('grid')}
-							class="p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-highlight-blue {view === 'grid' ? 'bg-cta-blue text-white' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-900'}"
+							class="p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-highlight-blue {view === 'grid' ? 'bg-grayblue-light text-cta-blue dark:bg-gray-700 dark:text-white' : 'text-slate-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'}"
 						>
 							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" /></svg>
 						</button>
@@ -423,7 +418,7 @@
 							aria-label="List view"
 							title="List view"
 							onclick={() => setView('list')}
-							class="border-l border-gray-300 p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-highlight-blue dark:border-gray-700 {view === 'list' ? 'bg-cta-blue text-white' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-900'}"
+							class="border-l border-gray-300 p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-highlight-blue dark:border-gray-600 {view === 'list' ? 'bg-grayblue-light text-cta-blue dark:bg-gray-700 dark:text-white' : 'text-slate-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'}"
 						>
 							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
 						</button>
@@ -432,15 +427,14 @@
 			</div>
 			{#if tags.length}
 				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="mr-1 text-xs font-medium pc-muted">Browse by tag:</span>
+					<span class="mr-1 text-sm pc-muted">Browse by tag:</span>
 					{#each tags as t (t.name)}
 						<button
 							type="button"
 							onclick={() => toggleTag(t.name)}
 							aria-pressed={tagFilter === t.name}
-							class="inline-flex items-center rounded px-1.5 py-0.5 text-xs transition {tagChipClass(t.color)} {tagFilter === t.name ? 'ring-2 ring-active-blue/60' : 'opacity-80 hover:opacity-100'}"
-							style={tagChipStyle(t.color)}
-						>{t.name}</button>
+							class="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue {tagFilter === t.name ? 'ring-2 ring-cta-blue dark:ring-highlight-blue' : 'opacity-80 hover:opacity-100'}"
+						><Tag colors={tagChipClass(t.color)} style={tagChipStyle(t.color) || undefined}>{t.name}</Tag></button>
 					{/each}
 				</div>
 			{/if}
@@ -461,11 +455,11 @@
 					<!-- the title link stretches over the whole card, so the card opens the
 					     package and the link stays the single tab stop -->
 					<div
-						class="group relative flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-200 hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-cta-blue dark:border-gray-800 dark:bg-gray-950 dark:hover:border-gray-700 dark:has-[a:focus-visible]:ring-highlight-blue"
+						class="group relative flex flex-col overflow-hidden rounded-md border border-gray-200 bg-white transition duration-200 hover:border-gray-300 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-cta-blue dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 dark:has-[a:focus-visible]:ring-highlight-blue"
 					>
 						<div
 							aria-hidden="true"
-							class="relative h-36 border-b border-gray-100 dark:border-gray-800 {thumb ? 'bg-gray-50 dark:bg-gray-900' : 'flex items-center justify-center bg-grayblue-light/50 dark:bg-gray-900'}"
+							class="relative h-36 border-b border-gray-200 dark:border-gray-700 {thumb ? 'bg-pleasant-gray dark:bg-gray-800/40' : 'flex items-center justify-center bg-pleasant-gray dark:bg-gray-800/40'}"
 						>
 							{#if thumb}
 								<!-- contain keeps logos and screenshots whole inside the same box -->
@@ -473,15 +467,15 @@
 									src={thumb}
 									alt=""
 									loading="lazy"
-									class="h-full w-full object-contain px-3 pb-2 pt-8 transition-transform duration-200 group-hover:scale-[1.03]"
+									class="h-full w-full object-contain px-3 pb-2 pt-8"
 									onerror={() => (brokenPreviews[thumb] = true)}
 								/>
 							{:else}
-								<span class="flex h-12 w-12 items-center justify-center rounded-md bg-white text-cta-blue shadow-sm dark:bg-gray-800 dark:text-highlight-blue [&_svg]:h-7 [&_svg]:w-7"
+								<span class="flex h-12 w-12 items-center justify-center text-slate-400 dark:text-gray-500 [&_svg]:h-8 [&_svg]:w-8"
 									>{@html typeIconSvg(p.type)}</span
 								>
 							{/if}
-							<span class="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700 shadow-sm dark:bg-gray-800/90 dark:text-gray-200">{typeLabel(p.type)}</span>
+							<Tag class="absolute left-2 top-2">{typeLabel(p.type)}</Tag>
 							{#if thumb && p.previewImages.length > 1}
 								<span class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
 									<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="12" height="11" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /></svg>
@@ -493,34 +487,34 @@
 							<a
 								href="/packages/{p.namespace}/{p.name}"
 								title={p.title ? `${p.title} (${p.name})` : p.name}
-								class="truncate text-base font-semibold text-gray-800 transition-colors duration-200 before:absolute before:inset-0 before:content-[''] focus:outline-none group-hover:text-cta-blue dark:text-gray-100 dark:group-hover:text-highlight-blue">{p.title || p.name}</a
+								class="truncate text-base font-semibold text-slate-800 underline-offset-2 before:absolute before:inset-0 before:content-[''] focus:outline-none group-hover:underline dark:text-gray-100">{p.title || p.name}</a
 							>
 							{#if p.description}
-								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-600 dark:text-gray-300">{p.description}</p>
+								<p class="mt-1.5 line-clamp-2 text-sm text-slate-600 dark:text-gray-300">{p.description}</p>
 							{/if}
 							{#if p.tags?.length}
 								<div class="mt-3 flex flex-wrap gap-1">
 									{#each p.tags.slice(0, 4) as t (t)}
-										<span class="rounded px-1.5 py-0.5 text-[10px] {tagChipClass(tagColorByName[t])}" style={tagChipStyle(tagColorByName[t])}>{t}</span>
+										<Tag colors={tagChipClass(tagColorByName[t])} style={tagChipStyle(tagColorByName[t]) || undefined}>{t}</Tag>
 									{/each}
 									{#if p.tags.length > 4}
-										<span class="px-1 py-0.5 text-[10px] pc-muted">+{p.tags.length - 4}</span>
+										<span class="px-1 py-0.5 text-xs pc-muted">+{p.tags.length - 4}</span>
 									{/if}
 								</div>
 							{/if}
 							<!-- the spacer pushes the footer down so footers line up across a row -->
 							<div class="min-h-4 flex-1" aria-hidden="true"></div>
-							<div class="space-y-1.5 border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
+							<div class="space-y-1.5 border-t border-gray-200 pt-3 text-xs dark:border-gray-700">
 								<div class="flex items-center justify-between gap-2">
-									<span class="inline-flex min-w-0 items-center gap-1.5 text-gray-800 dark:text-gray-100">
+									<span class="inline-flex min-w-0 items-center gap-1.5 text-slate-700 dark:text-gray-200">
 										<span class="h-2 w-2 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
 										<span class="truncate">{p.namespace}</span>
 									</span>
 									<StatusPill tone={p.visibility === 'public' ? 'public' : 'private'}>{p.visibility}</StatusPill>
 								</div>
-								<div class="flex items-center justify-between gap-2 text-gray-600 dark:text-gray-300">
+								<div class="flex items-center justify-between gap-2 pc-muted">
 									<span class="tabular-nums">{(p.downloadCount ?? 0).toLocaleString()} {p.downloadCount === 1 ? 'download' : 'downloads'}</span>
-									<span class="whitespace-nowrap">{fmtDate(p.updatedAt)}</span>
+									<RelTime value={p.updatedAt} />
 								</div>
 							</div>
 						</div>
@@ -531,21 +525,21 @@
 		{:else}
 			<div class="overflow-x-auto transition-opacity {refreshing ? 'opacity-50' : ''}">
 				<table class="w-full text-sm">
-					<thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-200">
+					<thead class="pc-thead">
 						<tr>
-							<th class="px-4 py-2 text-left font-medium">Namespace</th>
+							<th class="px-4 py-3 text-left">Namespace</th>
 							<SortHeader label="Name" column="name" {sortKey} {sortDir} onsort={sortBy} />
 							<SortHeader label="Type" column="type" {sortKey} {sortDir} onsort={sortBy} />
-							<th class="px-4 py-2 text-left font-medium">Visibility</th>
+							<th class="px-4 py-3 text-left">Visibility</th>
 							<SortHeader label="Downloads" column="download_count" {sortKey} {sortDir} onsort={sortBy} align="right" />
 							<SortHeader label="Updated" column="updated_at" {sortKey} {sortDir} onsort={sortBy} />
-							<th class="px-4 py-2"></th>
+							<th class="px-2 py-3"><span class="sr-only">Open</span></th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each packages as p (p.namespace + '/' + p.name)}
-							<tr class="border-t border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer" onclick={(e) => openRow(e, p)}>
-								<td class="px-4 py-3 align-top text-gray-800 dark:text-gray-100">
+							<tr class="cursor-pointer border-t border-gray-200 hover:bg-pleasant-gray dark:border-gray-700 dark:hover:bg-gray-800/40" onclick={(e) => openRow(e, p)}>
+								<td class="px-4 py-3 align-top text-slate-700 dark:text-gray-200">
 									<span class="inline-flex items-center gap-2">
 										<span class="h-2.5 w-2.5 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
 										{p.namespace}
@@ -556,22 +550,22 @@
 										<a
 											href="/packages/{p.namespace}/{p.name}"
 											title={p.name}
-											class="font-medium hover:underline">{p.title || p.name}</a
+											class="pc-cell-link">{p.title || p.name}</a
 										>
 										{#if p.description}
-											<div class="mt-0.5 max-w-xs truncate text-xs text-gray-500 dark:text-gray-400">{p.description}</div>
+											<div class="mt-0.5 max-w-xs truncate text-xs pc-muted">{p.description}</div>
 										{/if}
 									</div>
 								</td>
 								<td class="px-4 py-3 align-top">
-									<span class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(p.type)}</span>
+									<Tag>{typeLabel(p.type)}</Tag>
 								</td>
 								<td class="px-4 py-3 align-top">
 									<StatusPill tone={p.visibility === 'public' ? 'public' : 'private'}>{p.visibility}</StatusPill>
 								</td>
 								<td class="px-4 py-3 align-top text-right tabular-nums">{(p.downloadCount ?? 0).toLocaleString()}</td>
-								<td class="px-4 py-3 align-top text-gray-700 dark:text-gray-200 whitespace-nowrap">{fmtDate(p.updatedAt)}</td>
-								<td class="px-4 py-3 align-top text-right text-gray-400 dark:text-gray-500" aria-hidden="true">›</td>
+								<td class="px-4 py-3 align-top whitespace-nowrap text-slate-600 dark:text-gray-300"><RelTime value={p.updatedAt} /></td>
+								<td class="px-2 py-3 align-top text-right text-slate-400 dark:text-gray-500" aria-hidden="true"><svg class="inline h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" /></svg></td>
 							</tr>
 						{/each}
 					</tbody>

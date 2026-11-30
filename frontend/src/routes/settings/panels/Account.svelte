@@ -65,7 +65,7 @@
 <div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
 	<!-- Change password -->
 	<Card padding="lg">
-		<h3 class="pc-card-title">Change password</h3>
+		<h3 class="pc-card-title">Change Password</h3>
 		<p class="mt-1 pc-desc">
 			Signed in as <span class="font-semibold">{auth.operator?.username ?? ''}</span>. Changing your
 			password signs you out everywhere else.

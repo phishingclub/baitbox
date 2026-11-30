@@ -9,7 +9,7 @@
 	let { title = 'Help', children } = $props();
 
 	let open = $state(false);
-	let closeBtn;
+	let closeBtn = $state(null);
 	let prevFocus = null;
 
 	function openHelp() {
@@ -44,13 +44,13 @@
 	onclick={openHelp}
 	title={`Help: ${title}`}
 	aria-label={`Help: ${title}`}
-	class="inline-flex h-[1.1rem] w-[1.1rem] shrink-0 items-center justify-center rounded-full border border-gray-400 text-[11px] font-bold leading-none text-gray-700 transition-colors hover:border-cta-blue hover:bg-cta-blue hover:text-white dark:border-gray-400 dark:text-gray-200 dark:hover:border-highlight-blue dark:hover:bg-highlight-blue dark:hover:text-gray-950"
+	class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-gray-400 text-[10px] font-medium leading-none text-gray-500 transition-colors hover:border-cta-blue hover:text-cta-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue dark:border-gray-500 dark:text-gray-400 dark:hover:border-highlight-blue dark:hover:text-highlight-blue"
 >?</button>
 
 {#if open}
 	<div
 		transition:fade={{ duration: motionDuration(120) }}
-		class="fixed inset-0 z-40 bg-black/50"
+		class="fixed inset-0 z-40 bg-pc-darkblue/70 dark:bg-black/70"
 		onclick={close}
 		aria-hidden="true"
 	></div>
@@ -61,19 +61,19 @@
 		aria-labelledby="help-title"
 	>
 		<div
-			class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-950"
+			class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-md bg-white shadow-2xl ring-1 ring-white/10 dark:bg-gray-800"
 		>
-			<div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-				<h2 id="help-title" class="font-phudu text-lg font-bold text-gray-900 dark:text-gray-100">{title}</h2>
+			<div class="flex shrink-0 items-center justify-between gap-3 bg-cta-blue py-3 pl-5 pr-2 text-white sm:pl-6">
+				<h2 id="help-title" class="min-w-0 break-words text-lg font-semibold uppercase sm:text-xl">{title}</h2>
 				<button
 					bind:this={closeBtn}
 					type="button"
 					onclick={close}
 					aria-label="Close help"
-					class="shrink-0 rounded-md border border-gray-300 px-2 py-0.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-				>Close</button>
+					class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+				><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></button>
 			</div>
-			<div class="help-body overflow-y-auto px-6 py-4 text-sm leading-relaxed text-gray-800 dark:text-gray-100">
+			<div class="help-body overflow-y-auto px-5 py-5 text-sm leading-relaxed text-slate-700 dark:text-gray-200 sm:px-6">
 				{@render children?.()}
 			</div>
 		</div>
@@ -95,12 +95,12 @@
 	}
 	.help-body :global(code) {
 		border-radius: 0.25rem;
-		background-color: rgb(243 244 246);
+		background-color: #ebeaf9; /* grayblue-light */
 		padding: 0.05rem 0.3rem;
 		font-size: 0.8125rem;
 	}
 	:global(.dark) .help-body :global(code) {
-		background-color: rgb(31 41 55);
+		background-color: rgb(17 24 39);
 	}
 	.help-body :global(strong) {
 		font-weight: 600;

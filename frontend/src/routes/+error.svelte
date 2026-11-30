@@ -12,9 +12,9 @@
 <svelte:head><title>{status} · Bait Box</title></svelte:head>
 
 <div class="flex min-h-[60vh] items-center justify-center p-6">
-	<Card padding="xl" class="w-full max-w-md text-center shadow-sm">
-		<div class="font-phudu text-5xl font-bold text-cta-blue dark:text-highlight-blue">{status}</div>
-		<p class="mt-3 text-sm text-gray-800 dark:text-gray-100">
+	<Card padding="xl" class="w-full max-w-md text-center">
+		<h1 class="font-phudu text-5xl font-bold text-pc-darkblue dark:text-white">{status}</h1>
+		<p class="mt-3 pc-desc">
 			{#if status === 404}
 				That page does not exist.
 			{:else}
@@ -25,7 +25,7 @@
 			href="/"
 			variant="primary"
 			class="mt-6 inline-block"
-			>Back to dashboard</Button
+			>Back to Dashboard</Button
 		>
 	</Card>
 </div>

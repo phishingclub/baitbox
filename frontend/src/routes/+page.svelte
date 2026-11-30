@@ -10,6 +10,8 @@
 	import StatTile from '$lib/components/StatTile.svelte';
 	import ErrorCard from '$lib/components/ErrorCard.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import Tag from '$lib/components/Tag.svelte';
+	import RelTime from '$lib/components/RelTime.svelte';
 
 	let stats = $state(null);
 	let loaded = $state(false);
@@ -54,18 +56,11 @@
 			.slice(0, 5)
 	);
 
-	function fmtDate(s) {
-		if (!s) return '';
-		const d = new Date(s);
-		if (isNaN(d)) return '';
-		return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-	}
-
 	const cards = $derived([
-		{ label: 'Namespaces', n: stats?.Namespaces ?? 0 },
-		{ label: 'Packages', n: stats?.Packages ?? 0 },
-		{ label: 'Versions', n: stats?.Versions ?? 0 },
-		{ label: 'Downloads', n: stats?.Downloads ?? 0 }
+		{ label: 'Namespaces', n: stats?.Namespaces ?? 0, icon: 'namespace' },
+		{ label: 'Packages', n: stats?.Packages ?? 0, icon: 'package' },
+		{ label: 'Versions', n: stats?.Versions ?? 0, icon: 'version' },
+		{ label: 'Downloads', n: stats?.Downloads ?? 0, icon: 'download' }
 	]);
 
 	const hasNamespace = $derived((stats?.Namespaces ?? 0) > 0);
@@ -120,6 +115,8 @@
 			done: false
 		}
 	]);
+	// only the next open step gets the blue primary button, so the page has one
+	const firstOpen = $derived(steps.find((x) => !x.done));
 </script>
 
 <PageHeader title="Dashboard">
@@ -141,7 +138,7 @@
 {#if !loadError}
 	<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 		{#each cards as c}
-			<StatTile value={c.n.toLocaleString()} label={c.label} />
+			<StatTile value={c.n.toLocaleString()} label={c.label} icon={c.icon} />
 		{/each}
 	</div>
 {/if}
@@ -149,16 +146,16 @@
 {#if loaded && !loadError && !dismissed}
 	<Card padding="lg" class="mt-8">
 		<div class="flex items-center justify-between gap-3">
-			<h2 class="text-lg font-semibold">{setUp ? 'You are set up' : 'Get started'}</h2>
-			<div class="flex items-center gap-2">
+			<h2 class="pc-card-title">{setUp ? 'You Are Set Up' : 'Get Started'}</h2>
+			<div class="flex items-center gap-3 text-sm">
 				{#if setUp}
-					<StatusPill tone="active">registry ready</StatusPill>
+					<StatusPill tone="active">Registry ready</StatusPill>
 				{/if}
-				<button type="button" onclick={dismiss} title="Dismiss" aria-label="Dismiss getting started" class="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900">Dismiss</button>
+				<Button size="xs" variant="neutral" onclick={dismiss} title="Dismiss" ariaLabel="Dismiss getting started">Dismiss</Button>
 			</div>
 		</div>
 		{#if setUp}
-			<p class="mt-2 text-sm text-gray-700 dark:text-gray-200">
+			<p class="mt-2 pc-desc">
 				Your registry has content. Keep publishing packages, or connect it to Phishing Club to install from it.
 			</p>
 		{/if}
@@ -167,18 +164,20 @@
 				<li class="flex items-start gap-3">
 					<span
 						class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold {s.done
-							? 'bg-emerald-500 text-white'
-							: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'}"
+							? 'text-emerald-600 dark:text-emerald-400'
+							: 'bg-grayblue-light text-slate-700 dark:bg-gray-800 dark:text-gray-200'}"
 					>
-						{s.done ? '✓' : i + 1}
+						{#if s.done}
+							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-label="Done"><path d="m4.5 12.75 6 6 9-13.5" /></svg>
+						{:else}
+							{i + 1}
+						{/if}
 					</span>
-					<div class="min-w-0 flex-1">
-						<div class="flex flex-wrap items-center gap-2">
-							<span class="text-sm font-medium {s.done ? 'text-gray-700 dark:text-gray-200' : ''}">{s.title}</span>
-						</div>
+					<div class="min-w-0 flex-1 pt-0.5">
+						<span class="text-sm {s.done ? 'text-slate-500 dark:text-gray-400' : 'font-semibold text-slate-800 dark:text-gray-100'}">{s.title}</span>
 					</div>
 					{#if !s.done}
-						<Button href={s.href} variant="primary" class="shrink-0">{s.cta}</Button>
+						<Button href={s.href} variant={s === firstOpen ? 'primary' : 'secondary'} class="shrink-0">{s.cta}</Button>
 					{/if}
 				</li>
 			{/each}
@@ -188,23 +187,23 @@
 
 {#if loaded && !loadError && recent.length > 0}
 	<Card padding="none" class="mt-6 overflow-hidden">
-		<div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 p-4">
-			<h2 class="text-lg font-semibold">Recently updated</h2>
-			<a href="/packages" class="text-sm font-medium text-cta-blue hover:text-active-blue">All packages</a>
+		<div class="flex items-center justify-between border-b border-gray-200 p-4 dark:border-gray-700">
+			<h2 class="pc-card-title">Recently Updated</h2>
+			<Button href="/packages" size="xs" variant="neutral">All Packages</Button>
 		</div>
-		<ul class="divide-y divide-gray-200 dark:divide-gray-800">
+		<ul class="divide-y divide-gray-200 dark:divide-gray-700">
 			{#each recent as p (p.namespace + '/' + p.name)}
 				<li>
 					<a
 						href="/packages/{p.namespace}/{p.name}"
-						class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-900"
+						class="group flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-pleasant-gray focus:outline-none focus-visible:bg-pleasant-gray dark:hover:bg-gray-800/40 dark:focus-visible:bg-gray-800/40"
 					>
 						<span class="flex min-w-0 flex-1 items-center gap-2 truncate">
 							<span class="h-2 w-2 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
-							<span class="truncate" title="{p.namespace}/{p.name}"><span class="font-medium">{p.title || p.name}</span><span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{p.namespace}</span></span>
+							<span class="truncate" title="{p.namespace}/{p.name}"><span class="font-medium text-slate-800 underline-offset-2 group-hover:underline dark:text-gray-100">{p.title || p.name}</span><span class="ml-2 text-xs pc-muted">{p.namespace}</span></span>
+							<Tag>{typeLabel(p.type)}</Tag>
 						</span>
-						<span class="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(p.type)}</span>
-						<span class="shrink-0 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">{fmtDate(p.updatedAt)}</span>
+						<RelTime value={p.updatedAt} class="w-16 shrink-0 text-right text-xs pc-muted" />
 					</a>
 				</li>
 			{/each}
@@ -214,23 +213,23 @@
 
 {#if loaded && !loadError && mostInstalled.length > 0}
 	<Card padding="none" class="mt-6 overflow-hidden">
-		<div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 p-4">
-			<h2 class="text-lg font-semibold">Most installed</h2>
-			<a href="/packages" class="text-sm font-medium text-cta-blue hover:text-active-blue">All packages</a>
+		<div class="flex items-center justify-between border-b border-gray-200 p-4 dark:border-gray-700">
+			<h2 class="pc-card-title">Most Installed</h2>
+			<Button href="/packages" size="xs" variant="neutral">All Packages</Button>
 		</div>
-		<ul class="divide-y divide-gray-200 dark:divide-gray-800">
+		<ul class="divide-y divide-gray-200 dark:divide-gray-700">
 			{#each mostInstalled as p (p.namespace + '/' + p.name)}
 				<li>
 					<a
 						href="/packages/{p.namespace}/{p.name}"
-						class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-900"
+						class="group flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-pleasant-gray focus:outline-none focus-visible:bg-pleasant-gray dark:hover:bg-gray-800/40 dark:focus-visible:bg-gray-800/40"
 					>
 						<span class="flex min-w-0 flex-1 items-center gap-2 truncate">
 							<span class="h-2 w-2 shrink-0 rounded-full {nsDotClass(p.namespaceColor)}" style={nsDotStyle(p.namespaceColor)}></span>
-							<span class="truncate" title="{p.namespace}/{p.name}"><span class="font-medium">{p.title || p.name}</span><span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{p.namespace}</span></span>
+							<span class="truncate" title="{p.namespace}/{p.name}"><span class="font-medium text-slate-800 underline-offset-2 group-hover:underline dark:text-gray-100">{p.title || p.name}</span><span class="ml-2 text-xs pc-muted">{p.namespace}</span></span>
+							<Tag>{typeLabel(p.type)}</Tag>
 						</span>
-						<span class="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100">{typeLabel(p.type)}</span>
-						<span class="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-500 dark:text-gray-400">{(p.downloadCount ?? 0).toLocaleString()} {p.downloadCount === 1 ? 'install' : 'installs'}</span>
+						<span class="w-16 shrink-0 whitespace-nowrap text-right text-xs tabular-nums pc-muted">{(p.downloadCount ?? 0).toLocaleString()} {p.downloadCount === 1 ? 'install' : 'installs'}</span>
 					</a>
 				</li>
 			{/each}

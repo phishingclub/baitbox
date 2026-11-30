@@ -131,11 +131,11 @@
 <ConfirmDialog />
 
 {#if !ready}
-	<div class="min-h-screen bg-gray-50 dark:bg-gray-900"></div>
+	<div class="min-h-screen bg-white dark:bg-gray-900"></div>
 {:else if isLogin || isSetup}
 	{@render children()}
 {:else}
-	<div class="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100">
+	<div class="min-h-screen bg-white dark:bg-gray-900 text-slate-800 dark:text-gray-100">
 		{#if sidebarOpen}
 			<button
 				class="fixed inset-0 z-30 bg-black/40 lg:hidden"
@@ -146,32 +146,30 @@
 		<div class="flex h-screen overflow-hidden">
 			<aside
 				id="nav-drawer"
-				class="fixed inset-y-0 left-0 z-40 w-56 shrink-0 bg-gradient-to-b from-pc-darkblue to-active-blue text-blue-100 flex flex-col transform transition-transform lg:static lg:translate-x-0 {sidebarOpen
+				class="fixed inset-y-0 left-0 z-40 w-56 shrink-0 bg-pc-darkblue dark:bg-gray-800 text-blue-100 flex flex-col transform transition-transform lg:static lg:translate-x-0 {sidebarOpen
 					? 'translate-x-0'
 					: '-translate-x-full'}"
 			>
 				<div class="flex items-center gap-2 px-5 py-5 text-white">
 					<BrandMark class="h-6 w-6 shrink-0" />
-					<div class="font-phudu text-xl font-bold tracking-tight">Bait Box</div>
+					<div class="font-phudu text-xl font-bold">Bait Box</div>
 				</div>
 				<nav class="flex-1 overflow-y-auto px-3">
 					{#each navGroups as group}
 						<div class="mt-4 first:mt-0">
 							{#if group.label}
-								<div class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-blue-300/80">{group.label}</div>
+								<div class="px-3 pb-1 text-xs font-semibold uppercase text-blue-200/70">{group.label}</div>
 							{/if}
 							<div class="space-y-1">
 								{#each group.items as item}
 									<a
 										href={item.href}
 										onclick={() => (sidebarOpen = false)}
-										class="relative block rounded-md px-3 py-2 text-sm font-medium transition-colors {$page.url.pathname === item.href
+										aria-current={$page.url.pathname === item.href ? 'page' : undefined}
+										class="block rounded-md px-3 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white {$page.url.pathname === item.href
 											? 'bg-white/15 text-white font-semibold'
 											: 'text-blue-100 hover:bg-white/10 hover:text-white'}"
 									>
-										{#if $page.url.pathname === item.href}
-											<span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-full bg-white"></span>
-										{/if}
 										{item.label}
 									</a>
 								{/each}
@@ -184,7 +182,7 @@
 						<a
 							href="/settings#updates"
 							onclick={() => (sidebarOpen = false)}
-							class="mb-3 flex items-center gap-2 rounded-md bg-white/10 px-2.5 py-1.5 font-medium text-white hover:bg-white/15"
+							class="mb-3 flex items-center gap-2 rounded-md px-2.5 py-1.5 font-medium text-white hover:bg-white/10"
 						>
 							<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true"></span>
 							<span class="truncate">Update available{updateState.status.latestVersion ? `: ${updateState.status.latestVersion}` : ''}</span>
@@ -194,14 +192,14 @@
 					<div class="flex items-center justify-between gap-2">
 						<button
 							onclick={logout}
-							class="rounded-md border border-white/20 px-2.5 py-1 font-medium text-white hover:bg-white/10"
+							class="rounded-md border border-white/25 px-2.5 py-1 font-semibold text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
 							>Log out</button
 						>
 						<button
 							onclick={() => theme.toggle()}
 							aria-label="Toggle dark mode"
 							title={theme.isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-							class="rounded-md border border-white/20 px-2 py-1 text-sm text-white hover:bg-white/10"
+							class="rounded-md border border-white/25 px-2 py-1 text-sm text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
 						>
 							{theme.isDark ? '☀' : '☾'}
 						</button>
@@ -209,21 +207,21 @@
 				</div>
 			</aside>
 			<div class="flex min-h-0 min-w-0 flex-1 flex-col">
-				<header class="flex items-center gap-3 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-3 lg:hidden">
+				<header class="flex items-center gap-3 bg-pc-darkblue px-4 py-3 text-white dark:bg-gray-800 lg:hidden">
 					<button
 						onclick={() => (sidebarOpen = !sidebarOpen)}
 						aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
 						aria-expanded={sidebarOpen}
 						aria-controls="nav-drawer"
-						class="relative rounded-md border border-gray-200 dark:border-gray-700 px-2 py-1 text-lg leading-none hover:bg-gray-100 dark:hover:bg-gray-800"
+						class="relative rounded-md border border-white/25 px-2 py-1 text-lg leading-none hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
 					>
 						☰
 						{#if updateState.status?.updateAvailable}
 							<!-- the sidebar is hidden on a phone, so a dot on the menu button hints at the update notice inside it -->
-							<span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-gray-950" title="Update available"></span>
+							<span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-pc-darkblue dark:ring-gray-800" title="Update available"></span>
 						{/if}
 					</button>
-					<span class="text-base font-bold tracking-tight">{sectionName}</span>
+					<span class="text-base font-semibold">{sectionName}</span>
 				</header>
 				<main class="min-h-0 flex-1 overflow-auto">
 					<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">

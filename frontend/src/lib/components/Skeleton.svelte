@@ -4,7 +4,7 @@
 	let { rows = 4 } = $props();
 </script>
 
-<div class="divide-y divide-gray-100 dark:divide-gray-800">
+<div class="divide-y divide-gray-200 dark:divide-gray-700">
 	{#each Array(rows) as _, i (i)}
 		<div class="flex items-center gap-4 px-4 py-4">
 			<div class="h-4 w-1/4 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>

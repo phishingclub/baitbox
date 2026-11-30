@@ -905,7 +905,7 @@
 								{#each filteredHosts as { host, index: i }}
 									<button
 										type="button"
-										class="flex flex-col gap-2 w-full p-3 text-left bg-white dark:bg-gray-800/40 border rounded-lg cursor-pointer transition-all duration-150
+										class="flex flex-col gap-2 w-full p-3 text-left bg-white dark:bg-gray-800/40 border rounded-lg cursor-pointer transition duration-150
 												{expandedHostIndex === i
 											? 'border-cta-blue dark:border-highlight-blue bg-pc-lightblue dark:bg-active-blue/20 shadow-sm ring-1 ring-cta-blue/20 dark:ring-highlight-blue/20'
 											: 'border-gray-200 dark:border-gray-700/60 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700/30'}"

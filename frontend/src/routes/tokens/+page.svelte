@@ -16,6 +16,7 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import StepUpDialog from '$lib/components/StepUpDialog.svelte';
+	import RelTime from '$lib/components/RelTime.svelte';
 
 	let tokens = $state([]);
 	let loaded = $state(false);
@@ -43,19 +44,6 @@
 		}
 	}
 
-	// short local date for the token's last use, or "never" if it has not been used
-	// yet, so an operator can spot stale tokens to revoke.
-	function lastUsed(s) {
-		if (!s) return 'never';
-		const d = new Date(s);
-		if (isNaN(d)) return 'never';
-		return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-	}
-	function fmtDate(s) {
-		if (!s) return '';
-		const d = new Date(s);
-		return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-	}
 	// a token past its expiry is rejected by the server even though it is not
 	// revoked, so the UI shows it as expired rather than active.
 	function isExpired(s) {
@@ -240,19 +228,19 @@
 </PageHeader>
 
 {#if fresh}
-	<div class="mt-4 rounded-xl border border-pc-dusty-light-blue bg-grayblue-light dark:bg-pc-darkblue/40 p-4">
-		<div class="text-sm font-semibold text-active-blue dark:text-highlight-blue">New token, shown once</div>
-		<div class="mt-2 flex items-center gap-2">
-			<code class="flex-1 break-all rounded bg-pc-lightblue/70 dark:bg-gray-900/60 border border-highlight-blue dark:border-active-blue px-3 py-2 text-sm">{fresh}</code>
+	<Card class="mt-4">
+		<h2 class="pc-card-title">New Token, Shown Once</h2>
+		<div class="mt-3 flex flex-wrap items-center gap-2">
+			<code class="min-w-0 flex-1 break-all rounded-md bg-grayblue-light px-3 py-2 text-sm text-slate-800 dark:bg-gray-800 dark:text-gray-100">{fresh}</code>
 			<Button variant="primary" onclick={copy}>Copy</Button>
-			<Button variant="neutral" size="xs" onclick={() => (fresh = '')}>Dismiss</Button>
+			<Button variant="secondary" onclick={() => (fresh = '')}>Dismiss</Button>
 		</div>
-		<p class="mt-2 text-xs text-cta-blue dark:text-highlight-blue">Only the hash is stored. Copy it now; you cannot see it again.</p>
-	</div>
+		<p class="mt-2 text-sm pc-muted">Only the hash is stored. Copy it now; you cannot see it again.</p>
+	</Card>
 {/if}
 
 <Card class="mt-6">
-	<h2 class="pc-card-title mb-3">New token</h2>
+	<h2 class="pc-card-title mb-3">New Token</h2>
 	<form onsubmit={(e) => { e.preventDefault(); create(); }} class="flex flex-wrap items-end gap-3">
 		<label class="text-sm">
 			<span class="pc-label">Name</span>
@@ -279,15 +267,15 @@
 	</form>
 	{#if nsList.length}
 		<div class="mt-3 flex flex-wrap items-center gap-1.5">
-			<span class="text-xs text-gray-700 dark:text-gray-200">Add namespace:</span>
+			<span class="text-sm pc-muted">Add namespace:</span>
 			{#each nsList as n}
-				<button type="button" onclick={() => addScope(n)} class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-800 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700">{n}</button>
+				<Button size="xs" variant="neutral" onclick={() => addScope(n)}>{n}</Button>
 			{/each}
-			<button type="button" onclick={() => addScope('*')} class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-800 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700">* (all)</button>
+			<Button size="xs" variant="neutral" onclick={() => addScope('*')}>* (all)</Button>
 		</div>
 	{/if}
 	{#if unknownScopes.length}
-		<p class="mt-2 text-xs text-amber-700 dark:text-amber-300">
+		<p class="mt-2 text-sm text-slate-700 dark:text-gray-200">
 			Not an existing namespace: {unknownScopes.join(', ')}. The token will grant no access until a matching namespace exists.
 		</p>
 	{/if}
@@ -302,7 +290,7 @@
 	{:else if tokens.length === 0}
 		<EmptyState message="No tokens yet. Create one above for the CLI or the Phishing Club registry client." />
 	{:else}
-		<div class="border-b border-gray-100 dark:border-gray-800 p-3">
+		<div class="border-b border-gray-200 p-3 dark:border-gray-700">
 			<input
 				bind:value={query}
 				aria-label="Search tokens"
@@ -314,40 +302,37 @@
 			<EmptyState message={`No tokens match "${query}".`} />
 		{:else}
 		<div class="overflow-x-auto"><table class="w-full text-sm">
-			<thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-200">
+			<thead class="pc-thead">
 				<tr>
-					<th class="text-left px-4 py-2 font-medium">Prefix</th>
+					<th class="text-left px-4 py-3">Prefix</th>
 					<SortHeader label="Name" column="name" {sortKey} {sortDir} onsort={sortBy} />
-					<th class="text-left px-4 py-2 font-medium">Namespaces</th>
-					<th class="text-left px-4 py-2 font-medium">Allowed IPs</th>
-					<th class="text-left px-4 py-2 font-medium">Created by</th>
+					<th class="text-left px-4 py-3">Namespaces</th>
+					<th class="text-left px-4 py-3">Allowed IPs</th>
+					<th class="text-left px-4 py-3">Created by</th>
 					<SortHeader label="Last used" column="lastUsedAt" {sortKey} {sortDir} onsort={sortBy} />
 					<SortHeader label="Status" column="status" {sortKey} {sortDir} onsort={sortBy} />
-					<th class="px-4 py-2"></th>
+					<th class="pc-sticky-action px-4 py-3"><span class="sr-only">Actions</span></th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each paged as t (t.id)}
-					<tr class="border-t border-gray-100 dark:border-gray-800">
-						<td class="px-4 py-3"><code class="text-xs">{t.prefix}…</code></td>
-						<td class="px-4 py-3 font-medium">{t.name}</td>
-						<td class="px-4 py-3 text-gray-800 dark:text-gray-100">{scopeList(t.entitlements)}</td>
-						<td class="px-4 py-3 text-gray-700 dark:text-gray-200">{scopeList(t.allowedCidrs) || 'any'}</td>
-						<td class="px-4 py-3 text-gray-700 dark:text-gray-200">{t.createdBy || '-'}</td>
-						<td class="px-4 py-3 whitespace-nowrap {t.lastUsedAt ? 'text-gray-700 dark:text-gray-200' : 'text-gray-600 dark:text-gray-300'}">{lastUsed(t.lastUsedAt)}</td>
+					<tr class="border-t border-gray-200 hover:bg-pleasant-gray dark:border-gray-700 dark:hover:bg-gray-800/40">
+						<td class="px-4 py-3"><code class="text-xs text-slate-600 dark:text-gray-300">{t.prefix}…</code></td>
+						<td class="px-4 py-3 font-medium text-slate-800 dark:text-gray-100">{t.name}</td>
+						<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{scopeList(t.entitlements)}</td>
+						<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{scopeList(t.allowedCidrs) || 'any'}</td>
+						<td class="px-4 py-3 text-slate-700 dark:text-gray-200">{t.createdBy || '-'}</td>
+						<td class="px-4 py-3 whitespace-nowrap {t.lastUsedAt ? 'text-slate-700 dark:text-gray-200' : 'pc-muted'}"><RelTime value={t.lastUsedAt} fallback="Never" /></td>
 						<td class="px-4 py-3">
 							{#if t.revoked}
-								<StatusPill tone="revoked">revoked</StatusPill>
+								<StatusPill tone="revoked">Revoked</StatusPill>
 							{:else if isExpired(t.expiresAt)}
-								<StatusPill tone="expired">expired</StatusPill>
+								<StatusPill tone="expired">Expired</StatusPill>
 							{:else}
-								<StatusPill tone="active">active</StatusPill>
-								{#if t.expiresAt}
-									<div class="mt-0.5 text-xs text-gray-700 dark:text-gray-200">expires {fmtDate(t.expiresAt)}</div>
-								{/if}
+								<StatusPill tone="active" title={t.expiresAt ? `Expires ${new Date(t.expiresAt).toLocaleString()}` : undefined}>Active</StatusPill>
 							{/if}
 						</td>
-						<td class="px-4 py-3 text-right whitespace-nowrap">
+						<td class="pc-sticky-action px-2 py-2 text-right whitespace-nowrap">
 							<RowMenu id={`tok-${t.id}`} label={`Actions for ${t.name}`}>
 								<button type="button" onclick={() => openEditIps(t)} class="pc-menu-item">Edit allowed IPs</button>
 								{#if !t.revoked}

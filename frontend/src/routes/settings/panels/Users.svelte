@@ -8,7 +8,8 @@
 	import SortHeader from '$lib/components/SortHeader.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
+	import Tag from '$lib/components/Tag.svelte';
+	import RelTime from '$lib/components/RelTime.svelte';
 	import RowMenu from '$lib/components/RowMenu.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import Card from '$lib/components/Card.svelte';
@@ -100,20 +101,12 @@
 			toast(res.error || 'Could not delete operator', 'error');
 		}
 	}
-
-	function fmt(ts) {
-		try {
-			return new Date(ts).toLocaleDateString();
-		} catch (_) {
-			return ts;
-		}
-	}
 </script>
 
 <Card padding="lg">
 	<form onsubmit={(e) => { e.preventDefault(); create(); }}>
 		<div class="flex items-center gap-2">
-			<h3 class="pc-card-title">Add an operator</h3>
+			<h3 class="pc-card-title">Add an Operator</h3>
 			<Help title="Operator users">
 				<p>Operator accounts that sign in to this admin UI. Each has its own username and password and its own sessions.</p>
 				<p>A new operator must set their own password the first time they sign in.</p>
@@ -147,7 +140,7 @@
 	{:else if operators.length === 0}
 		<EmptyState message="No operators yet. Add one above." />
 	{:else}
-		<div class="border-b border-gray-100 p-3 dark:border-gray-800">
+		<div class="border-b border-gray-200 p-3 dark:border-gray-700">
 			<input bind:value={query} aria-label="Search operators" placeholder="Search by username" class="pc-control text-sm" />
 		</div>
 		{#if filtered.length === 0}
@@ -155,22 +148,22 @@
 		{:else}
 			<div class="overflow-x-auto">
 				<table class="w-full text-sm">
-					<thead class="bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-200">
+					<thead class="pc-thead">
 						<tr>
 							<SortHeader label="Username" column="username" {sortKey} {sortDir} onsort={sortBy} />
 							<SortHeader label="Created" column="createdAt" {sortKey} {sortDir} onsort={sortBy} />
-							<th class="px-4 py-2"></th>
+							<th class="pc-sticky-action px-4 py-3"><span class="sr-only">Actions</span></th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each paged as op (op.id)}
-							<tr class="border-t border-gray-100 text-gray-800 dark:border-gray-800 dark:text-gray-100">
-								<td class="px-4 py-3 font-medium">
+							<tr class="border-t border-gray-200 text-slate-700 hover:bg-pleasant-gray dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800/40">
+								<td class="px-4 py-3 font-medium text-slate-800 dark:text-gray-100">
 									{op.username}
-									{#if op.self}<span class="ml-2"><StatusPill tone="info">you</StatusPill></span>{/if}
+									{#if op.self}<Tag class="ml-2">You</Tag>{/if}
 								</td>
-								<td class="px-4 py-3">{fmt(op.createdAt)}</td>
-								<td class="px-4 py-3 text-right whitespace-nowrap">
+								<td class="px-4 py-3"><RelTime value={op.createdAt} /></td>
+								<td class="pc-sticky-action px-2 py-2 text-right whitespace-nowrap">
 									{#if operators.length > 1}
 										<RowMenu id={`op-${op.id}`} label={`Actions for ${op.username}`}>
 											<button type="button" onclick={() => remove(op)} class="pc-menu-item-danger">Delete operator</button>

@@ -103,7 +103,8 @@
 		const ok = await askConfirm({
 			title: 'Update Bait Box',
 			body: `Install version ${status.latestVersion} now? The service restarts to load it, so the admin and the registry are unavailable for a short moment. This page reloads when it is back.`,
-			confirmLabel: 'Update now'
+			confirmLabel: 'Update now',
+			tone: 'affirmative'
 		});
 		if (!ok) return;
 		running = true;
@@ -202,12 +203,12 @@
 <div class="grid items-start gap-6 lg:grid-cols-2 {phase !== 'idle' || status?.error ? 'mt-6' : ''}">
 	<Card padding="lg">
 		<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-			<h3 class="pc-card-title">Software update</h3>
+			<h3 class="pc-card-title">Software Update</h3>
 			<Help title="Software update">
 				<p>Bait Box checks GitHub for a new release a minute after it starts and then every 6 hours. Use <strong>Check now</strong> to ask right away.</p>
 				<p>Releases are signed. When Bait Box runs as the systemd service, <strong>Update now</strong> installs the release and restarts the service. Otherwise run the update command on the server.</p>
 			</Help>
-			{#if summary.label}<span class="ml-auto"><StatusPill tone={summary.tone}>{summary.label}</StatusPill></span>{/if}
+			{#if summary.label}<span class="ml-auto text-sm"><StatusPill tone={summary.tone}>{summary.label}</StatusPill></span>{/if}
 		</div>
 		<p class="mt-1 pc-desc">The version this server runs and the newest published release.</p>
 
@@ -264,7 +265,7 @@
 
 	{#if status?.updateAvailable && !status.updateInApp}
 		<Card padding="lg">
-			<h3 class="pc-card-title">Update on the server</h3>
+			<h3 class="pc-card-title">Update on the Server</h3>
 			<p class="mt-1 pc-desc">
 				This server cannot update itself from the app because Bait Box is not running as the systemd
 				service. Run this command on the server to install version

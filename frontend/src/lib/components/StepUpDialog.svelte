@@ -168,9 +168,7 @@
 			</Field>
 		{/if}
 		{#if error}
-			<div role="alert">
-				<Alert variant="danger">{error}</Alert>
-			</div>
+			<Alert variant="danger">{error}</Alert>
 		{/if}
 	</form>
 	{#snippet footer()}

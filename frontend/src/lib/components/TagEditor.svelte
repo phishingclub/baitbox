@@ -120,7 +120,7 @@
 	}
 </script>
 
-<div class="relative mt-1 flex flex-wrap items-center gap-1.5 rounded-md border border-gray-300 bg-white p-1.5 dark:border-gray-700 dark:bg-gray-950">
+<div class="relative mt-1 flex flex-wrap items-center gap-1.5 rounded-md border border-gray-300 bg-white p-1.5 dark:border-gray-700 dark:bg-gray-900">
 	{#each tags as t (t)}
 		<span class="relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs {tagChipClass(colors[t])}" style={tagChipStyle(colors[t])}>
 			<button
@@ -135,7 +135,7 @@
 			</button>
 			<button type="button" onclick={() => removeTag(t)} title="Remove tag" aria-label={`Remove ${t}`} class="ml-0.5 opacity-60 hover:opacity-100">&times;</button>
 			{#if openFor === t}
-				<div class="absolute left-0 top-full z-20 mt-1 w-max rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-800 dark:bg-gray-950">
+				<div class="absolute left-0 top-full z-20 mt-1 w-max rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
 					<div class="grid grid-cols-6 gap-1.5">
 						<button
 							type="button"
@@ -173,7 +173,7 @@
 		class="min-w-[8rem] flex-1 border-0 bg-transparent px-1 py-0.5 text-sm focus:outline-none focus:ring-0"
 	/>
 	{#if sugOpen && suggestions.length}
-		<ul class="absolute left-0 top-full z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-950">
+		<ul class="absolute left-0 top-full z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
 			{#each suggestions as s, i (s)}
 				<li>
 					<!-- mousedown with preventDefault keeps the input from blurring and committing
@@ -182,7 +182,7 @@
 						type="button"
 						onmousedown={(e) => { e.preventDefault(); addTag(s); }}
 						onmouseenter={() => (activeIdx = i)}
-						class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-sm {i === activeIdx ? 'bg-gray-100 dark:bg-gray-800' : 'hover:bg-gray-50 dark:hover:bg-gray-900'}"
+						class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-sm {i === activeIdx ? 'bg-grayblue-light dark:bg-gray-700' : 'hover:bg-grayblue-light dark:hover:bg-gray-700'}"
 					>
 						<span class="h-2.5 w-2.5 shrink-0 rounded-full {nsDotClass(colors[s])}" style={nsDotStyle(colors[s])}></span>
 						<span class="truncate">{s}</span>

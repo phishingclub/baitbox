@@ -21,11 +21,11 @@
 </script>
 
 <div class="relative">
-	<pre class="overflow-x-auto rounded bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-3 pr-16 text-xs {extra}">{code}</pre>
+	<pre class="overflow-x-auto rounded-md border border-gray-200 bg-pleasant-gray p-3 pr-16 text-xs text-slate-800 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-100 {extra}">{code}</pre>
 	<button
 		type="button"
 		onclick={copy}
-		class="absolute right-2 top-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-2 py-1 text-xs font-medium text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800"
+		class="pc-btn-xs-neutral absolute right-2 top-2"
 	>
 		{copied ? 'Copied' : 'Copy'}
 	</button>

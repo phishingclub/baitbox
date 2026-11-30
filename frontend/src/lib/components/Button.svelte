@@ -1,6 +1,9 @@
 <script>
 	// The intent is an attribute, not a copied class string, so a destructive action
 	// looks the same everywhere. The classes map to the button tiers in app.css.
+	// md buttons are UPPERCASE page and card buttons, xs buttons are compact Title Case
+	// row and toolbar actions. danger is a red outline; danger-solid is the filled red
+	// confirm button inside a modal and is not used on a page.
 	let {
 		variant = 'secondary',
 		size = 'md',
@@ -11,6 +14,7 @@
 		ariaLabel = undefined,
 		class: cls = '',
 		onclick = undefined,
+		el = $bindable(null),
 		children,
 		...rest
 	} = $props();
@@ -21,6 +25,7 @@
 			secondary: 'pc-btn-secondary',
 			neutral: 'pc-btn-secondary',
 			danger: 'pc-btn-danger',
+			'danger-solid': 'pc-btn-danger-solid',
 			warn: 'pc-btn-warn',
 			blue: 'pc-btn-primary'
 		},
@@ -29,6 +34,7 @@
 			secondary: 'pc-btn-xs-neutral',
 			neutral: 'pc-btn-xs-neutral',
 			danger: 'pc-btn-xs-danger',
+			'danger-solid': 'pc-btn-xs-danger',
 			warn: 'pc-btn-xs-warn',
 			blue: 'pc-btn-xs-blue'
 		}
@@ -39,6 +45,7 @@
 
 {#if href}
 	<a
+		bind:this={el}
 		{href}
 		title={title}
 		aria-label={ariaLabel}
@@ -48,5 +55,5 @@
 		{...rest}
 	>{@render children?.()}</a>
 {:else}
-	<button {type} {disabled} {title} aria-label={ariaLabel} class={klass} {onclick} {...rest}>{@render children?.()}</button>
+	<button bind:this={el} {type} {disabled} {title} aria-label={ariaLabel} class={klass} {onclick} {...rest}>{@render children?.()}</button>
 {/if}

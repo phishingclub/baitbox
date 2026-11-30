@@ -174,7 +174,7 @@
 	const errClass = 'mt-1 block text-xs text-red-600 dark:text-red-400';
 </script>
 
-<div class="space-y-3 rounded-md border border-gray-100 bg-gray-50/60 p-3 dark:border-gray-800 dark:bg-gray-900/40">
+<div class="space-y-3 rounded-md border border-gray-200 bg-pleasant-gray p-3 dark:border-gray-700 dark:bg-gray-800/40">
 	<div class="grid gap-3 sm:grid-cols-2">
 		<Field label="Name" optional>
 			<input bind:value={asset.name} placeholder={fileName} class="pc-control" />
@@ -195,7 +195,7 @@
 	<div>
 		<div class="flex items-center justify-between">
 			<span class="flex items-center gap-2"><span class="pc-label">Response headers</span> <span class="pc-optional">optional</span></span>
-			<Button variant="blue" size="xs" disabled={asset.headers.length >= MAX_ASSET_HEADERS} onclick={() => (asset.headers = [...asset.headers, { key: '', value: '' }])}>+ Add header</Button>
+			<Button variant="neutral" size="xs" disabled={asset.headers.length >= MAX_ASSET_HEADERS} onclick={() => (asset.headers = [...asset.headers, { key: '', value: '' }])}>+ Add header</Button>
 		</div>
 		{#each asset.headers as h, hi (hi)}
 			<div class="mt-2 flex flex-wrap items-start gap-2">
@@ -228,10 +228,10 @@
 			{/if}
 		</div>
 		{#if source === 'namespace' && rows.length}
-			<ul class="mt-2 divide-y divide-gray-200 rounded-md border border-gray-200 bg-white px-3 dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-950">
+			<ul class="mt-2 divide-y divide-gray-200 rounded-md border border-gray-200 bg-white px-3 dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900">
 				{#each rows as r (r.name)}
 					<li class="flex items-center gap-3 py-2">
-						<span class="w-20 shrink-0">
+						<span class="w-20 shrink-0 text-sm">
 							{#if r.missing}
 								<StatusPill tone="warn">{r.unreadable ? 'Unread' : 'Not found'}</StatusPill>
 							{:else}

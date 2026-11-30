@@ -86,7 +86,7 @@
 	<div class="flex items-center gap-2">
 		<h3 class="pc-card-title">Passkeys</h3>
 		{#if !loading}
-			<StatusPill tone={passkeys.length ? 'on' : 'off'}>{passkeys.length ? 'on' : 'off'}</StatusPill>
+			<StatusPill tone={passkeys.length ? 'on' : 'off'} class="text-sm">{passkeys.length ? 'On' : 'Off'}</StatusPill>
 		{/if}
 		<Help title="Passkeys">
 			<p>A passkey (WebAuthn) is a second factor bound to this site and your device, phone or security key. After your password, you approve the login with the passkey instead of typing a code.</p>
@@ -99,12 +99,12 @@
 				<input bind:value={name} maxlength={NAME_MAX} placeholder="e.g. YubiKey, MacBook Touch ID" class="pc-control" />
 			</Field>
 		</div>
-		<Button variant="primary" type="submit" disabled={busy}>{busy ? 'Waiting…' : 'Add a passkey'}</Button>
+		<Button variant="secondary" type="submit" disabled={busy}>{busy ? 'Waiting…' : 'Add a passkey'}</Button>
 	</form>
 	{#if loading}
 		<p class="mt-3 pc-desc">Loading…</p>
 	{:else if passkeys.length}
-		<ul class="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
+		<ul class="mt-4 divide-y divide-gray-200 dark:divide-gray-700">
 			{#each passkeys as pk (pk.id)}
 				<li class="flex items-center justify-between gap-3 py-2 text-sm">
 					<div class="min-w-0">

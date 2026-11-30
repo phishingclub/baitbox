@@ -30,9 +30,9 @@
 	}
 </script>
 
-<div class="mt-1 flex flex-wrap items-center gap-1.5 rounded-md border border-gray-300 bg-white p-1.5 dark:border-gray-700 dark:bg-gray-950">
+<div class="mt-1 flex flex-wrap items-center gap-1.5 rounded-md border border-gray-300 bg-white p-1.5 dark:border-gray-700 dark:bg-gray-900">
 	{#each items as item, i (i)}
-		<span class="inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-800 dark:bg-gray-800 dark:text-gray-100">
+		<span class="inline-flex items-center gap-1 rounded bg-grayblue-light px-1.5 py-0.5 text-xs text-slate-700 dark:bg-gray-700 dark:text-gray-200">
 			{item}
 			<button type="button" onclick={() => removeAt(i)} title="Remove value" aria-label={`Remove ${item}`} class="ml-0.5 opacity-60 hover:opacity-100">&times;</button>
 		</span>
