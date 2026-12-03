@@ -234,8 +234,20 @@
 
 	// enlarged preview. holds the url of the image shown in the lightbox, or null.
 	let lightbox = $state(null);
+	// step to the previous or next preview image, wrapping around.
+	function lightboxStep(delta) {
+		const urls = pkg?.previewImages || [];
+		const i = urls.indexOf(lightbox);
+		if (urls.length < 2 || i < 0) return;
+		lightbox = urls[(i + delta + urls.length) % urls.length];
+	}
 	function onLightboxKey(e) {
+		if (!lightbox) return;
 		if (e.key === 'Escape') lightbox = null;
+		else if (e.key === 'ArrowLeft') lightboxStep(-1);
+		else if (e.key === 'ArrowRight') lightboxStep(1);
+		else return;
+		e.preventDefault();
 	}
 
 	// the package's preview image (a bundled asset marked as the thumbnail), served
@@ -901,14 +913,35 @@
 {/if}
 
 {#if lightbox}
-	<!-- enlarged preview. click the overlay or press Escape to dismiss. -->
-	<button
-		type="button"
+	<!-- enlarged preview. click the backdrop or press Escape to dismiss. the arrow
+	buttons and the left and right keys page through the images, wrapping around.
+	keys are handled by the window key handler. -->
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div
+		role="presentation"
 		class="fixed inset-0 z-50 flex items-center justify-center bg-pc-darkblue/80 p-4 dark:bg-black/80"
-		onclick={() => (lightbox = null)}
-		aria-label="Close preview">
+		onclick={() => (lightbox = null)}>
 		<img src={lightbox} alt={`${name} preview`} class="max-h-[90vh] max-w-[90vw] rounded-lg object-contain shadow-2xl" />
-	</button>
+		{#if previewCount > 1}
+			<button
+				type="button"
+				onclick={(e) => { e.stopPropagation(); lightboxStep(-1); }}
+				aria-label="Previous preview"
+				class="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition-colors duration-200 hover:bg-black/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+				<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+			</button>
+			<button
+				type="button"
+				onclick={(e) => { e.stopPropagation(); lightboxStep(1); }}
+				aria-label="Next preview"
+				class="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition-colors duration-200 hover:bg-black/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+				<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+			</button>
+			<span class="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-medium tabular-nums text-white">
+				{pkg.previewImages.indexOf(lightbox) + 1} / {previewCount}
+			</span>
+		{/if}
+	</div>
 {/if}
 
 <Modal bind:open={moveOpen} title="Move or rename package" size="md">
