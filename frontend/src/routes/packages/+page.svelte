@@ -109,6 +109,14 @@
 		load();
 	}
 
+	// the tag filter options. a tag from the URL that is not in the list yet is added so
+	// the select never reads blank.
+	const tagOptions = $derived([
+		{ value: '', label: 'All tags' },
+		...(tagFilter && !tags.some((t) => t.name === tagFilter) ? [{ value: tagFilter, label: tagFilter }] : []),
+		...tags.map((t) => ({ value: t.name, label: t.name }))
+	]);
+
 	// tag name to color, so card tag chips use the same colors as the browse chips.
 	const tagColorByName = $derived(Object.fromEntries(tags.map((t) => [t.name, t.color])));
 
@@ -161,9 +169,8 @@
 		pageNum = 1;
 		load();
 	}
-	// clicking a tag chip sets the tag filter; clicking the active one clears it.
-	function toggleTag(name) {
-		tagFilter = tagFilter === name ? '' : name;
+	function onTagFilter(v) {
+		tagFilter = v;
 		pageNum = 1;
 		load();
 	}
@@ -278,7 +285,7 @@
 
 
 	// fill the filter selects. namespaces drive the namespace filter; the tags in use,
-	// colored where a color is set, become the browse by tag chips. a failure just leaves a control empty, which
+	// colored where a color is set, fill the tag filter and color the card chips. a failure just leaves a control empty, which
 	// the main list error handling already covers.
 	async function loadFilterSources() {
 		const nsRes = await api.namespaces.list({ perPage: 200 });
@@ -391,6 +398,12 @@
 					<span class="pc-label">Namespace</span>
 					<Select value={nsFilter} onchange={onNamespaceFilter} options={namespaceOptions} ariaLabel="Filter by namespace" class="mt-1" />
 				</div>
+				{#if tags.length || tagFilter}
+					<div class="w-44">
+						<span class="pc-label">Tag</span>
+						<Select value={tagFilter} onchange={onTagFilter} options={tagOptions} searchable ariaLabel="Filter by tag" class="mt-1" />
+					</div>
+				{/if}
 				{#if hasActiveFilters || query.trim()}
 					<Button variant="neutral" onclick={clearFilters}>Clear all</Button>
 				{/if}
@@ -425,19 +438,6 @@
 					</div>
 				</div>
 			</div>
-			{#if tags.length}
-				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="mr-1 text-sm pc-muted">Browse by tag:</span>
-					{#each tags as t (t.name)}
-						<button
-							type="button"
-							onclick={() => toggleTag(t.name)}
-							aria-pressed={tagFilter === t.name}
-							class="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-blue {tagFilter === t.name ? 'ring-2 ring-cta-blue dark:ring-highlight-blue' : 'opacity-80 hover:opacity-100'}"
-						><Tag colors={tagChipClass(t.color)} style={tagChipStyle(t.color) || undefined}>{t.name}</Tag></button>
-					{/each}
-				</div>
-			{/if}
 			{#if hasActiveFilters}
 				<p class="text-xs pc-muted">
 					Filtering by{typeFilter ? ` type ${typeLabel(typeFilter)}` : ''}{nsFilter ? ` namespace ${nsFilter}` : ''}{tagFilter ? ` tag ${tagFilter}` : ''}.

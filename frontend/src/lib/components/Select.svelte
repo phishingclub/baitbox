@@ -1,14 +1,24 @@
 <script>
+	import { tick } from 'svelte';
+
 	// A dropdown that opens downward by default, unlike a native select which the
 	// browser may open upward to align the chosen option. It flips above only when the
 	// space below is too small and there is more room above.
-	let { value = $bindable(''), options = [], id = undefined, ariaLabel = '', class: cls = '', onchange = undefined } = $props();
+	let { value = $bindable(''), options = [], id = undefined, ariaLabel = '', class: cls = '', onchange = undefined, searchable = false } = $props();
 
 	let open = $state(false);
 	let openUp = $state(false);
 	let activeIdx = $state(-1);
 	let btnEl = $state(null);
 	let menuEl = $state(null);
+	let searchEl = $state(null);
+	// with searchable set the menu has a text box that narrows a long option list.
+	let filter = $state('');
+	const shown = $derived.by(() => {
+		const f = filter.trim().toLowerCase();
+		if (!searchable || !f) return options;
+		return options.filter((o) => String(o.label).toLowerCase().includes(f));
+	});
 
 	const current = $derived(options.find((o) => o.value === value));
 	const label = $derived(current ? current.label : '');
@@ -16,9 +26,9 @@
 	// a group header shows when an option starts a new group, so consecutive options in
 	// the same group share one header.
 	function headerFor(i) {
-		const g = options[i]?.group;
+		const g = shown[i]?.group;
 		if (!g) return '';
-		return i === 0 || options[i - 1]?.group !== g ? g : '';
+		return i === 0 || shown[i - 1]?.group !== g ? g : '';
 	}
 
 	function place() {
@@ -38,14 +48,18 @@
 		place();
 		open = true;
 		activeIdx = Math.max(0, options.findIndex((o) => o.value === value));
-		queueMicrotask(() => scrollActiveIntoView());
+		tick().then(() => {
+			searchEl?.focus();
+			scrollActiveIntoView();
+		});
 	}
 	function close() {
 		open = false;
 		activeIdx = -1;
+		filter = '';
 	}
 	function choose(i) {
-		const o = options[i];
+		const o = shown[i];
 		if (!o) return;
 		const prev = value;
 		value = o.value;
@@ -60,11 +74,11 @@
 		el?.scrollIntoView({ block: 'nearest' });
 	}
 	function move(step) {
-		if (!options.length) return;
+		if (!shown.length) return;
 		let i = activeIdx;
 		do {
-			i = (i + step + options.length) % options.length;
-		} while (options[i]?.disabled && i !== activeIdx);
+			i = (i + step + shown.length) % shown.length;
+		} while (shown[i]?.disabled && i !== activeIdx);
 		activeIdx = i;
 		scrollActiveIntoView();
 	}
@@ -84,6 +98,29 @@
 		} else if ((e.key === 'Enter' || e.key === ' ') && open && activeIdx >= 0) {
 			e.preventDefault();
 			choose(activeIdx);
+		}
+	}
+
+	function onSearchInput(e) {
+		filter = e.target.value;
+		activeIdx = 0;
+	}
+	function onSearchKey(e) {
+		if (e.key === 'ArrowDown') {
+			e.preventDefault();
+			move(1);
+		} else if (e.key === 'ArrowUp') {
+			e.preventDefault();
+			move(-1);
+		} else if (e.key === 'Enter') {
+			e.preventDefault();
+			choose(activeIdx);
+		} else if (e.key === 'Escape') {
+			e.preventDefault();
+			close();
+			btnEl?.focus();
+		} else if (e.key === 'Tab') {
+			close();
 		}
 	}
 
@@ -122,13 +159,27 @@
 		</svg>
 	</button>
 	{#if open}
-		<ul
+		<div
 			bind:this={menuEl}
-			role="listbox"
-			aria-label={ariaLabel}
-			class="absolute left-0 z-30 max-h-72 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800 {openUp ? 'bottom-full mb-1' : 'top-full mt-1'}"
+			class="absolute left-0 z-30 w-full overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800 {openUp ? 'bottom-full mb-1' : 'top-full mt-1'}"
 		>
-			{#each options as o, i (o.value)}
+		{#if searchable}
+			<div class="border-b border-gray-200 p-1.5 dark:border-gray-700">
+				<input
+					bind:this={searchEl}
+					value={filter}
+					oninput={onSearchInput}
+					onkeydown={onSearchKey}
+					type="text"
+					autocomplete="off"
+					placeholder="Search"
+					aria-label="Search options"
+					class="pc-control w-full"
+				/>
+			</div>
+		{/if}
+		<ul role="listbox" aria-label={ariaLabel} class="max-h-72 overflow-auto py-1">
+			{#each shown as o, i (o.value)}
 				{#if headerFor(i)}
 					<li class="px-2.5 pb-0.5 pt-1.5 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">{headerFor(i)}</li>
 				{/if}
@@ -149,6 +200,10 @@
 					</button>
 				</li>
 			{/each}
+			{#if shown.length === 0}
+				<li class="px-2.5 py-1.5 text-sm text-gray-500 dark:text-gray-400">No matches</li>
+			{/if}
 		</ul>
+		</div>
 	{/if}
 </div>
