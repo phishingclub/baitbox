@@ -148,39 +148,87 @@ func ApplyInApp(binary []byte) error {
 	return replaceBinary(binary)
 }
 
-// Update fetches the latest signed release, verifies it against the embedded
-// keys, refuses a downgrade, swaps the installed binary atomically and restarts
-// the service. currentVersion is the running build version used for the
-// downgrade guard. When no release is newer it does nothing.
-func Update(currentVersion string) error {
+// Update installs the binary it is run from over the installed one and
+// restarts the service. The installed binary is kept as a backup and put back
+// when a step after the swap fails. Download a release or copy a build to the
+// server and run -update from that copy.
+func Update() error {
 	if os.Geteuid() != 0 {
 		return fmt.Errorf("update must be run as root")
 	}
 	if err := checkServiceExists(); err != nil {
 		return fmt.Errorf("service check failed: %w", err)
 	}
+	exe, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("failed to get executable path: %w", err)
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+	installed := filepath.Join(installDir, binaryName)
+	if exe == installed {
+		return fmt.Errorf("this is the installed binary, run -update from the new binary instead")
+	}
+	binary, err := os.ReadFile(exe) // #nosec G304 the executable root runs
+	if err != nil {
+		return fmt.Errorf("failed to read executable: %w", err)
+	}
 
-	rel, err := CheckLatest(currentVersion)
-	if err != nil {
-		return err
+	fmt.Println("Step: stop service")
+	if out, err := exec.Command("systemctl", "stop", serviceName).CombinedOutput(); err != nil {
+		return fmt.Errorf("stop service: %v: %s", err, out)
 	}
-	if !rel.Newer {
-		fmt.Printf("already up to date (installed %s, latest %s)\n", currentVersion, rel.Tag)
-		return nil
-	}
-	binary, err := FetchVerified(rel, currentVersion)
-	if err != nil {
-		return err
-	}
+	fmt.Println("Step: update binary")
 	if err := replaceBinary(binary); err != nil {
-		return err
+		return recoverUpdate(fmt.Errorf("update binary: %w", err), false)
 	}
-	// run as root here, so hand the new files back to the service user.
+	fmt.Println("Step: set permissions")
 	if err := setPermissions(); err != nil {
+		return recoverUpdate(fmt.Errorf("set permissions: %w", err), true)
+	}
+	fmt.Println("Step: start service")
+	if err := startService(); err != nil {
+		return recoverUpdate(fmt.Errorf("start service: %w", err), true)
+	}
+	fmt.Printf("updated %s, service started\n", installed)
+	return nil
+}
+
+// recoverUpdate runs after an update step failed. With restore it puts the
+// backup of the previous binary back first, then it starts the service again.
+func recoverUpdate(stepErr error, restore bool) error {
+	err := stepErr
+	if restore {
+		dest := filepath.Join(installDir, binaryName)
+		if rerr := restoreBackup(dest); rerr != nil {
+			err = fmt.Errorf("%w; putting the previous binary back failed: %v", err, rerr)
+		} else {
+			fmt.Println("The previous binary was put back")
+		}
+	}
+	if serr := startService(); serr != nil {
+		return fmt.Errorf("%w; starting the service again failed: %v", err, serr)
+	}
+	fmt.Println("The service was started again")
+	return err
+}
+
+// restoreBackup puts the backup made by replaceBinary back at dest and hands
+// it to the service user.
+func restoreBackup(dest string) error {
+	cur, err := os.ReadFile(dest + ".backup")
+	if err != nil {
 		return err
 	}
-	fmt.Printf("updated to %s, restarting service\n", rel.Tag)
-	return exec.Command("systemctl", "restart", serviceName).Run()
+	tmp := dest + ".new"
+	if err := os.WriteFile(tmp, cur, 0o750); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, dest); err != nil {
+		return err
+	}
+	return setPermissions()
 }
 
 // releaseIsNewer reports whether tag is a strictly newer semver than current.

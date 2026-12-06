@@ -36,7 +36,8 @@ func main() {
 		"overwrite the installed binary, unit and config (asks again, keeps all data) after confirmation")
 	flagConfigOnly := flag.Bool("config-only", false,
 		"ask for the settings interactively and write them to -config without installing")
-	flagUpdate := flag.Bool("update", false, "update the installed binary and restart the service")
+	flagUpdate := flag.Bool("update", false,
+		"install this binary over the installed one and restart the service")
 	flagUninstall := flag.Bool("uninstall", false, "uninstall the service with a confirmation prompt")
 	flagUninstallNonInteractive := flag.Bool("uninstall-non-interactive", false,
 		"uninstall the service without a confirmation prompt")
@@ -102,9 +103,9 @@ func main() {
 		fmt.Printf("Configuration written to %s\n", *configPath)
 		return
 	case *flagUpdate:
-		// signed download based update: verifies the release against the
-		// embedded Ed25519 keys and refuses a downgrade. See install/update.go.
-		if err := install.Update(version); err != nil {
+		// installs the binary this runs from, see install/update.go. The
+		// signed download update is the in app update.
+		if err := install.Update(); err != nil {
 			log.Fatalf("update: %v", err)
 		}
 		return
