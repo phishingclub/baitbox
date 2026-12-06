@@ -31,9 +31,8 @@ const (
 
 // CreateCapped inserts a key only while its operator still has the auth epoch
 // the request was authenticated with and holds fewer than max keys. authEpoch
-// goes up in the same transaction that deletes an operator's keys on a
-// credential change, so a create that was let in before the change cannot
-// write a key after it. The transaction starts with a write to the operator
+// goes up when the operator's password or second factors change, so a create
+// that was let in before such a change cannot write a key after it. The transaction starts with a write to the operator
 // row, which takes the database write lock, so the count and the insert that
 // follow cannot interleave with another create or with a credential change.
 func (r *APIKeyRepository) CreateCapped(k *database.APIKey, authEpoch int64, max int) (int, error) {

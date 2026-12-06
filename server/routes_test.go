@@ -160,8 +160,8 @@ func TestAPIKeyRoutesAreAdminPackageRoutes(t *testing.T) {
 }
 
 // TestAPIKeyReach: a key acts as its operator on the package routes only, and
-// stops working when it expires, when the operator sets a new password and when
-// the operator is deleted.
+// stops working when it expires and when the operator is deleted. A change of
+// password or second factors leaves it working.
 func TestAPIKeyReach(t *testing.T) {
 	e, db := newTestEnv(t, false)
 	ops, opID, key := newAPIKey(t, db, "pusher", nil)
@@ -249,13 +249,6 @@ func TestAPIKeyReach(t *testing.T) {
 		t.Fatalf("expired key: %d", w.Code)
 	}
 
-	if _, err := ops.ChangePassword(opID, "a long first passphrase 71", "another long passphrase 82", ""); err != nil {
-		t.Fatal(err)
-	}
-	if w := hit(e.Admin, http.MethodGet, "/api/v1/admin/packages", key); w.Code != http.StatusUnauthorized {
-		t.Fatalf("key after a password change: %d", w.Code)
-	}
-
 	// a create that was authenticated before a credential change writes no key
 	// after it.
 	keys := service.NewAPIKeyService(repository.NewAPIKeyRepository(db))
@@ -263,22 +256,28 @@ func TestAPIKeyReach(t *testing.T) {
 	if err := db.First(&before, "id = ?", opID).Error; err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := keys.Create("late", nil, opID, before.AuthEpoch-1); !errors.Is(err, service.ErrAPIKeyStale) {
-		t.Fatalf("create with an old auth epoch: %v, want ErrAPIKeyStale", err)
-	}
-	// resetting the second factors removes keys too.
-	fresh, _, err := keys.Create("fresh", nil, opID, before.AuthEpoch)
-	if err != nil {
+	if _, err := ops.ChangePassword(opID, "a long first passphrase 71", "another long passphrase 82", ""); err != nil {
 		t.Fatal(err)
 	}
-	if w := hit(e.Admin, http.MethodGet, "/api/v1/admin/packages", fresh); w.Code != http.StatusOK {
-		t.Fatalf("fresh key: %d", w.Code)
+	if _, _, err := keys.Create("late", nil, opID, before.AuthEpoch); !errors.Is(err, service.ErrAPIKeyStale) {
+		t.Fatalf("create with an old auth epoch: %v, want ErrAPIKeyStale", err)
+	}
+
+	// a new password, a passkey change and a second factor reset leave keys
+	// working.
+	passkeys := repository.NewWebAuthnRepository(db)
+	pk := &database.OperatorCredential{OperatorID: opID, Name: "pk", CredentialID: []byte("cred-1")}
+	if err := passkeys.CreateDropSessions(pk, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := passkeys.DeleteDropSessions(pk.ID, opID, ""); err != nil {
+		t.Fatal(err)
 	}
 	if _, _, err := ops.ResetSecondFactors("pusher"); err != nil {
 		t.Fatal(err)
 	}
-	if w := hit(e.Admin, http.MethodGet, "/api/v1/admin/packages", fresh); w.Code != http.StatusUnauthorized {
-		t.Fatalf("key after a second factor reset: %d", w.Code)
+	if w := hit(e.Admin, http.MethodGet, "/api/v1/admin/packages", key); w.Code != http.StatusOK {
+		t.Fatalf("key after credential changes: %d", w.Code)
 	}
 
 	_, goneID, gone := newAPIKey(t, db, "leaver", nil)

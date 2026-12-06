@@ -9,8 +9,8 @@ import (
 
 // OperatorRepository is the data access layer for operator accounts. It also
 // owns the operator scoped cascades (revoking an operator's tokens, deleting
-// its API keys and dropping its sessions), so removing an operator or changing
-// how it signs in leaves nothing usable behind.
+// its API keys and dropping its sessions), so removing an operator leaves
+// nothing usable behind.
 type OperatorRepository struct {
 	db *gorm.DB
 }
@@ -182,9 +182,7 @@ func (r *OperatorRepository) UpdateFieldsDropSessions(
 
 // dropSessions raises the operator's auth epoch and deletes its sessions except
 // keepSession (a stored session id, or empty to drop them all), which moves to
-// the new epoch. It also deletes every API key of the operator: it runs when a
-// password or second factor changes, and whoever could sign in before the
-// change may have made a key. A login that checked the old credentials then holds the old
+// the new epoch. A login that checked the old credentials then holds the old
 // epoch, so its session is refused even when created after this commits. It
 // must run on a transaction handle and returns the new epoch.
 func dropSessions(tx *gorm.DB, operatorID, keepSession string) (int64, error) {
@@ -194,9 +192,6 @@ func dropSessions(tx *gorm.DB, operatorID, keepSession string) (int64, error) {
 	}
 	var op database.Operator
 	if err := tx.Select("auth_epoch").Where("id = ?", operatorID).First(&op).Error; err != nil {
-		return 0, err
-	}
-	if err := tx.Where("operator_id = ?", operatorID).Delete(&database.APIKey{}).Error; err != nil {
 		return 0, err
 	}
 	q := tx.Where("operator_id = ?", operatorID)

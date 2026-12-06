@@ -125,7 +125,7 @@
 				<Help title="API keys">
 					<p>An API key lets a script work with packages without your password or passkey. Send it with each request as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
 					<p>A key acts as you, for package work only: publishing and updating packages, yanking versions, listing and creating namespaces, and tag colors. It cannot manage operators, tokens, passkeys, passwords, updates or other keys.</p>
-					<p>Changing or resetting your password, or changing two factor sign in, deletes all your keys. A namespace created with a key is private.</p>
+					<p>A key works until it expires or you delete it. Changing your password or second factors does not remove it, so delete any key you do not recognise. A namespace created with a key is private.</p>
 					<p>The full key is shown once, when you create it.</p>
 				</Help>
 			</div>
