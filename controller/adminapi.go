@@ -60,6 +60,7 @@ func listQuery(c *gin.Context) (*repository.QueryArgs, int, int) {
 type AdminAPI struct {
 	reg       *service.RegistryService
 	tokens    *service.TokenService
+	apiKeys   *service.APIKeyService
 	stats     *service.StatsService
 	operators *service.OperatorService
 	audit     *service.AuditService
@@ -72,6 +73,7 @@ type AdminAPI struct {
 type AdminAPIDeps struct {
 	Registry  *service.RegistryService
 	Tokens    *service.TokenService
+	APIKeys   *service.APIKeyService
 	Stats     *service.StatsService
 	Operators *service.OperatorService
 	Audit     *service.AuditService
@@ -85,6 +87,7 @@ func NewAdminAPI(d AdminAPIDeps) *AdminAPI {
 	return &AdminAPI{
 		reg:       d.Registry,
 		tokens:    d.Tokens,
+		apiKeys:   d.APIKeys,
 		stats:     d.Stats,
 		operators: d.Operators,
 		audit:     d.Audit,
@@ -534,7 +537,22 @@ func (a *AdminAPI) OperatorDelete(c *gin.Context) {
 // logAudit records a sensitive operation performed by the current operator.
 func (a *AdminAPI) logAudit(c *gin.Context, action string, success bool, details map[string]any) {
 	op := middleware.OperatorFromContext(c)
-	a.audit.Record(action, op.ID, op.Username, c.ClientIP(), success, details)
+	a.audit.Record(action, op.ID, op.Username, c.ClientIP(), success, withAPIKey(c, details))
+}
+
+// withAPIKey adds the API key that made the request to audit details, so a
+// write by a script is told apart from one the operator made in the UI. A
+// session request gets the details back as they are.
+func withAPIKey(c *gin.Context, details map[string]any) map[string]any {
+	k := middleware.APIKeyFromContext(c)
+	if k == nil {
+		return details
+	}
+	out := map[string]any{"apiKey": k.Name, "apiKeyId": k.ID}
+	for key, v := range details {
+		out[key] = v
+	}
+	return out
 }
 
 // auditFailed records a failed action with a short reason and the given
@@ -934,7 +952,7 @@ func (a *AdminAPI) PackagesList(c *gin.Context) {
 		}
 		out = append(out, gin.H{
 			"previewImages": urls,
-			"namespace": nsName[p.NamespaceID], "namespaceColor": nsColor[p.NamespaceID],
+			"namespace":     nsName[p.NamespaceID], "namespaceColor": nsColor[p.NamespaceID],
 			"name": p.Name, "title": p.Title, "type": p.Type,
 			"visibility": nsVis[p.NamespaceID], "downloadCount": p.DownloadCount,
 			"description": p.Description, "tags": utils.SplitTrim(p.Tags, ","), "updatedAt": p.UpdatedAt,
@@ -1357,9 +1375,13 @@ func (a *AdminAPI) NamespaceCreate(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	ns, err := a.reg.CreateNamespace(
-		req.Name, req.Description, normalizeVisibility(req.Visibility), model.NormalizeColor(req.Color),
-	)
+	visibility := normalizeVisibility(req.Visibility)
+	// an API key can publish but cannot decide what is open to everyone: a
+	// namespace it creates is private, and only a signed in operator changes that.
+	if middleware.APIKeyFromContext(c) != nil {
+		visibility = database.VisibilityPrivate
+	}
+	ns, err := a.reg.CreateNamespace(req.Name, req.Description, visibility, model.NormalizeColor(req.Color))
 	if errors.Is(err, service.ErrPublicDisabled) {
 		a.auditFailed(c, "Namespace.Create", "public namespaces are off", nsRef)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -1660,6 +1682,78 @@ func (a *AdminAPI) TokenDelete(c *gin.Context) {
 		return
 	}
 	a.logAudit(c, "Token.Delete", true, map[string]any{"id": c.Param("id")})
+	c.JSON(http.StatusOK, gin.H{"status": "deleted"})
+}
+
+// APIKeysList returns the signed in operator's own API keys.
+func (a *AdminAPI) APIKeysList(c *gin.Context) {
+	keys, err := a.apiKeys.List(middleware.OperatorFromContext(c).ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "list api keys"})
+		return
+	}
+	out := []gin.H{}
+	for i := range keys {
+		out = append(out, gin.H{
+			"id": keys[i].ID, "name": keys[i].Name, "prefix": keys[i].Prefix,
+			"createdAt": keys[i].CreatedAt, "expiresAt": keys[i].ExpiresAt, "lastUsedAt": keys[i].LastUsedAt,
+		})
+	}
+	c.JSON(http.StatusOK, gin.H{"keys": out})
+}
+
+// APIKeyCreate issues an API key for the signed in operator. The key is a
+// credential that acts as the operator, so it needs a fresh step up. The name is
+// checked first so a typo does not spend the grant.
+func (a *AdminAPI) APIKeyCreate(c *gin.Context) {
+	var req struct {
+		Name          string `json:"name"`
+		ExpiresInDays int    `json:"expiresInDays"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		a.auditFailed(c, "APIKey.Create", "invalid request", nil)
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+	if err := (model.APIKey{Name: req.Name}).Validate(); err != nil {
+		a.auditFailed(c, "APIKey.Create", "invalid name", nil)
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	op := middleware.OperatorFromContext(c)
+	if !a.requireStepUp(c, op, "APIKey.Create") {
+		return
+	}
+	clear, k, err := a.apiKeys.Create(req.Name, service.TokenExpiry(req.ExpiresInDays), op.ID, op.AuthEpoch)
+	if errors.Is(err, service.ErrAPIKeyStale) {
+		a.auditFailed(c, "APIKey.Create", "credentials changed", map[string]any{"name": req.Name})
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	if err != nil {
+		a.auditFailed(c, "APIKey.Create", "could not create", map[string]any{"name": req.Name})
+		replyRefused(c, "APIKey.Create", "could not create the API key", err)
+		return
+	}
+	// the clear key is returned exactly once.
+	a.logAudit(c, "APIKey.Create", true, map[string]any{"name": k.Name, "id": k.ID})
+	c.JSON(http.StatusOK, gin.H{"key": clear, "id": k.ID, "prefix": k.Prefix})
+}
+
+// APIKeyDelete removes one of the signed in operator's own API keys.
+func (a *AdminAPI) APIKeyDelete(c *gin.Context) {
+	id := c.Param("id")
+	if err := a.apiKeys.Delete(id, middleware.OperatorFromContext(c).ID); err != nil {
+		if errors.Is(err, service.ErrNotFound) {
+			a.logAudit(c, "APIKey.Delete", false, map[string]any{"id": id, "reason": "not found"})
+			c.JSON(http.StatusNotFound, gin.H{"error": "API key not found"})
+			return
+		}
+		a.auditFailed(c, "APIKey.Delete", "could not delete", map[string]any{"id": id})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "delete"})
+		return
+	}
+	a.logAudit(c, "APIKey.Delete", true, map[string]any{"id": id})
 	c.JSON(http.StatusOK, gin.H{"status": "deleted"})
 }
 

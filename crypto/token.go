@@ -45,3 +45,23 @@ func ParseBearer(header string) string {
 	}
 	return h
 }
+
+// APIKeyMark starts every operator API key, so a key is told apart from a read
+// token and from a session at a glance and by secret scanners.
+const APIKeyMark = "bbk_"
+
+// APIKeyPrefixLen is how many leading characters of an API key are kept in the
+// clear to tell keys apart in a list: the mark and the next 8 characters.
+const APIKeyPrefixLen = len(APIKeyMark) + 8
+
+// NewAPIKey returns a fresh operator API key and its sha256 hash. The clear key
+// is shown to the operator once; only the hash is stored.
+func NewAPIKey() (key string, hash string) {
+	key = APIKeyMark + Token()
+	return key, HashToken(key)
+}
+
+// IsAPIKey reports whether a bearer value has the form of an operator API key.
+func IsAPIKey(bearer string) bool {
+	return strings.HasPrefix(bearer, APIKeyMark)
+}

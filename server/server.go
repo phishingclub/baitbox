@@ -45,6 +45,7 @@ func New(cfg *config.Config, configPath string, db *gorm.DB, version string) (*E
 	sessions := service.NewSessionService(repository.NewSessionRepository(db))
 	stats := service.NewStatsService(repository.NewStatsRepository(db))
 	tokens := service.NewTokenService(repository.NewTokenRepository(db))
+	apiKeys := service.NewAPIKeyService(repository.NewAPIKeyRepository(db))
 
 	blobs, err := service.NewBlobStore(cfg.Blobs.Path)
 	if err != nil {
@@ -77,6 +78,7 @@ func New(cfg *config.Config, configPath string, db *gorm.DB, version string) (*E
 	// in prod an operator with an issued password must set their own before
 	// anything else; dev skips it so the stack and tests stay quick to use.
 	guard := middleware.NewAuth(sessions, cfg.IsProd())
+	guard.AcceptAPIKeys(apiKeys, audit)
 	auth := controller.NewAuth(controller.AuthDeps{
 		Operators: operators,
 		Sessions:  sessions,
@@ -93,6 +95,7 @@ func New(cfg *config.Config, configPath string, db *gorm.DB, version string) (*E
 		adminAPI: controller.NewAdminAPI(controller.AdminAPIDeps{
 			Registry:  reg,
 			Tokens:    tokens,
+			APIKeys:   apiKeys,
 			Stats:     stats,
 			Operators: operators,
 			Audit:     audit,

@@ -76,6 +76,14 @@ export const api = {
 		remove: (id) => del('/admin/tokens/' + id)
 	},
 
+	// personal keys that act as the signed in operator for package work. create
+	// returns the full key once.
+	apiKeys: {
+		list: () => get('/admin/api-keys'),
+		create: (d) => post('/admin/api-keys', d),
+		remove: (id) => del('/admin/api-keys/' + id)
+	},
+
 	packages: {
 		list: (opts) => get('/admin/packages' + listQuery(opts)),
 		detail: (ns, name) => get(`/admin/packages/${ns}/${name}`),

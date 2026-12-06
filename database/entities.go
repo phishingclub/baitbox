@@ -27,6 +27,7 @@ const (
 	OPERATOR_CRED_TABLE   = "operator_credentials"
 	DRAFT_TABLE           = "drafts"
 	TAG_TABLE             = "tags"
+	API_KEY_TABLE         = "api_keys"
 )
 
 // Visibility values.
@@ -152,6 +153,21 @@ type Token struct {
 
 func (Token) TableName() string { return TOKEN_TABLE }
 
+// APIKey is a personal credential of one operator for the admin package API. A
+// request that presents it acts as that operator on the routes a key may reach.
+// Only the sha256 of the key is stored; it is looked up by that hash.
+type APIKey struct {
+	Base
+	KeyHash    string     `gorm:"uniqueIndex;size:64" json:"-"`
+	Prefix     string     `gorm:"size:16" json:"prefix"`
+	Name       string     `gorm:"size:128" json:"name"`
+	OperatorID string     `gorm:"index;size:32" json:"-"`
+	ExpiresAt  *time.Time `json:"expiresAt"`
+	LastUsedAt *time.Time `json:"lastUsedAt"`
+}
+
+func (APIKey) TableName() string { return API_KEY_TABLE }
+
 // Operator is a server admin account for the html admin UI.
 type Operator struct {
 	Base
@@ -268,5 +284,6 @@ func AllEntities() []any {
 		&OperatorCredential{},
 		&Draft{},
 		&Tag{},
+		&APIKey{},
 	}
 }

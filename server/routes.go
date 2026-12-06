@@ -126,6 +126,9 @@ func adminRoutes(r *gin.Engine, c *controllers, m *adminMiddleware, spa gin.Hand
 		PATCH("/tokens/:id", c.adminAPI.TokenUpdate).
 		POST("/tokens/:id/revoke", c.adminAPI.TokenRevoke).
 		DELETE("/tokens/:id", c.adminAPI.TokenDelete).
+		GET("/api-keys", c.adminAPI.APIKeysList).
+		POST("/api-keys", c.adminAPI.APIKeyCreate).
+		DELETE("/api-keys/:id", c.adminAPI.APIKeyDelete).
 		GET("/tags", c.adminAPI.TagsList).
 		POST("/tags", c.adminAPI.TagSetColor).
 		GET("/drafts", c.adminAPI.DraftsList).

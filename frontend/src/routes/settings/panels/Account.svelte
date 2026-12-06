@@ -9,6 +9,7 @@
 	import { toast } from '$lib/stores/toast.svelte.js';
 	import TotpCard from '$lib/components/TotpCard.svelte';
 	import PasskeyCard from '$lib/components/PasskeyCard.svelte';
+	import ApiKeysCard from '$lib/components/ApiKeysCard.svelte';
 
 	let current = $state('');
 	let next = $state('');
@@ -92,4 +93,5 @@
 
 	<TotpCard bind:enabled={mfaEnabled} bind:loading={mfaLoading} />
 	<PasskeyCard bind:passkeys bind:loading={passkeysLoading} />
+	<ApiKeysCard class="lg:col-span-2" />
 </div>
