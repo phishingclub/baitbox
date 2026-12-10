@@ -130,6 +130,17 @@ jobs:
           tar -czf packages/baitbox_${{ steps.version.outputs.VERSION }}_linux_arm64.tar.gz \
             -C build/arm64 baitbox baitbox.sig
 
+      # the notes are the section of RELEASE.md for this version. the version is
+      # validated above, and the notes go to gh through a file, never a script.
+      - name: Extract release notes from RELEASE.md
+        run: |
+          VERSION="${{ steps.version.outputs.VERSION }}"
+          awk -v h="## [$VERSION]" 'index($0,h)==1 {f=1; next} f && /^## / {exit} f' RELEASE.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "no notes for version $VERSION in RELEASE.md" >&2
+            exit 1
+          fi
+
       - name: Publish GitHub release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -138,7 +149,7 @@ jobs:
             ./packages/baitbox_${{ steps.version.outputs.VERSION }}_linux_amd64.tar.gz \
             ./packages/baitbox_${{ steps.version.outputs.VERSION }}_linux_arm64.tar.gz \
             --title "${{ steps.version.outputs.TAG }}" \
-            --generate-notes
+            --notes-file release-notes.md
 
       # the image is built from the same signed binaries as the release assets.
       - name: Set up Docker Buildx

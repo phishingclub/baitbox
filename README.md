@@ -50,9 +50,9 @@ baitbox -install-non-interactive # install with a config template to edit (root)
 baitbox -reinstall               # overwrite binary, unit and config after typing
                                   # YES; asks again, keeps all data (root)
 baitbox -config-only -config c.json  # ask the questions, write the config only
-baitbox -update                  # signed self update: fetch latest release,
-                                  # verify ed25519 against the embedded keys,
-                                  # refuse a downgrade, swap, restart
+baitbox -update                  # install this binary over the installed one:
+                                  # stop, back up, swap, restart; the backup is
+                                  # put back if a step fails (root)
 baitbox -uninstall               # remove service, data, user
 baitbox -reset-admin             # reset the first operator's password, print new creds
                                   # (-username NAME picks another operator)
